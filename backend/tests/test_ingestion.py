@@ -5,6 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.core.config import settings
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
@@ -64,6 +65,15 @@ def auth_headers(account: dict, organization_id: str | None = None) -> dict:
         "Authorization": f"Bearer {account['access_token']}",
         "X-Organization-ID": org_id,
     }
+
+
+def test_registration_is_disabled_in_production(client, monkeypatch):
+    monkeypatch.setattr(settings, "environment", "production")
+    response = client.post("/api/v1/auth/register", json={
+        "full_name": "Production User", "email": "prod@example.com",
+        "password": "A-Strong-Test-Password-2026", "organization_name": "Production Workspace",
+    })
+    assert response.status_code == 403
 
 
 def test_registration_and_login_issue_authenticated_tokens(client):
