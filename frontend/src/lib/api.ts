@@ -89,6 +89,28 @@ export type ForecastRun = {
   created_at: string;
 };
 
+export type OptimizationScenario = {
+  id: string;
+  organization_id: string;
+  facility_id: string;
+  resource_type: "electricity" | "water" | "fuel";
+  start_date: string;
+  end_date: string;
+  unit: string;
+  baseline_consumption: number;
+  target_reduction_pct: number;
+  estimated_consumption_reduction: number;
+  estimated_remaining_consumption: number;
+  unit_cost: number | null;
+  currency_code: string | null;
+  estimated_cost_saving: number | null;
+  observed_days: number;
+  record_count: number;
+  status: "scenario_only";
+  assumptions: string[];
+  created_at: string;
+};
+
 export class ApiError extends Error {
   constructor(message: string, public readonly status: number) {
     super(message);
@@ -132,6 +154,15 @@ export const api = {
       token,
       organizationId,
     ),
+  createOptimizationScenario: (token: string, organizationId: string, payload: {
+    facility_id: string;
+    resource_type: string;
+    start_date: string;
+    end_date: string;
+    target_reduction_pct: number;
+    unit_cost: number | null;
+    currency_code: string | null;
+  }) => request<OptimizationScenario>("/analytics/optimization/scenario", { method: "POST", body: JSON.stringify(payload) }, token, organizationId),
   importFile: (token: string, organizationId: string, file: File) => {
     const form = new FormData();
     form.append("file", file);
