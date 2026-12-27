@@ -47,3 +47,6 @@
 
 .analytics-fields{grid-template-columns:repeat(3,minmax(0,1fr))}.analytics-fields label{min-width:0}
 @media(max-width:700px){.analytics-fields{grid-template-columns:1fr}}
+
+.optimization-fields{grid-template-columns:repeat(3,minmax(0,1fr))}.optimization-result{margin-top:18px}.optimization-result .forecast-metrics{margin:16px 0}.optimization-result h3{margin:18px 0 8px;color:#dce9f7;font-size:13px}.optimization-result>p{color:#a7bbce;font-size:11px;line-height:1.7}.optimization-result ul{padding-left:18px;color:#91a5bb;font-size:10px;line-height:1.8}
+@media(max-width:700px){.optimization-fields{grid-template-columns:1fr}}
