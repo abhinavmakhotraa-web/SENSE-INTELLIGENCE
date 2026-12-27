@@ -2,7 +2,7 @@
 
 **AI-powered industrial resource intelligence and optimization platform.**
 
-SENSE INTELLIGENCE helps industrial teams understand, anticipate, and reduce electricity, water, and fuel consumption. It combines historical operational data, explainable machine-learning analysis, forecasting, and constraint-aware optimization in one software platform.
+SENSE INTELLIGENCE helps industrial teams understand, anticipate, and reduce electricity, water, and fuel consumption. It combines historical operational data, explainable machine-learning analysis, forecasting, and transparent resource-efficiency scenarios in one software platform.
 
 ## Product principles
 
