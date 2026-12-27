@@ -70,6 +70,25 @@ export type ImportResult = {
   issues: { row_number: number; field: string; message: string }[];
 };
 
+export type ForecastRun = {
+  id: string;
+  organization_id: string;
+  resource_type: "electricity" | "water" | "fuel";
+  facility_id: string;
+  unit: string;
+  model_name: string;
+  model_version: string;
+  status: "completed";
+  training_observations: number;
+  evaluation_observations: number;
+  metrics: { mae: number; rmse: number; r2: number | null };
+  evaluation_method: string;
+  forecast_horizon_days: number;
+  forecast: { day: string; predicted_consumption: number }[];
+  limitations: string[];
+  created_at: string;
+};
+
 export class ApiError extends Error {
   constructor(message: string, public readonly status: number) {
     super(message);
