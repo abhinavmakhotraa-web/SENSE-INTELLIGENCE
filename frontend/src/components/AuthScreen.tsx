@@ -1,6 +1,8 @@
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import { Activity, ArrowRight, Factory, LockKeyhole, Mail, UserRound } from "lucide-react";
-import { api, AuthSession } from "../lib/api";
+import { api } from "../lib/api";
+import type { AuthSession } from "../lib/api";
 
 type Props = { onAuthenticated: (session: AuthSession) => void };
 
