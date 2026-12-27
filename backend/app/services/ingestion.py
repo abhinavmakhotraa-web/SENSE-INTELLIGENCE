@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from io import BytesIO
+import math
 from typing import Any
 
 import pandas as pd
@@ -104,9 +105,12 @@ def import_consumption_file(
                 raise ValueError("facility_id is required.")
             if not source_record_id:
                 raise ValueError("source_record_id is required for reliable duplicate detection.")
+            if len(facility_id) > 100:
+                raise ValueError("facility_id cannot exceed 100 characters.")
+            if len(source_record_id) > 160:
+                raise ValueError("source_record_id cannot exceed 160 characters.")
             if source_record_id in seen_source_ids:
                 raise ValueError("Duplicate source_record_id within this file.")
-            seen_source_ids.add(source_record_id)
             if resource_type not in ALLOWED_RESOURCES:
                 raise ValueError("resource_type must be electricity, water, or fuel.")
             if unit not in ALLOWED_UNITS[resource_type]:
@@ -114,12 +118,18 @@ def import_consumption_file(
 
             timestamp = _parse_timestamp(row.get("timestamp"))
             consumption = float(row.get("consumption_value"))
-            if not pd.notna(consumption) or consumption < 0:
-                raise ValueError("consumption_value must be a non-negative number.")
+            if not math.isfinite(consumption) or consumption < 0:
+                raise ValueError("consumption_value must be a finite, non-negative number.")
             production_raw = row.get("production_volume")
             production = None if pd.isna(production_raw) else float(production_raw)
-            if production is not None and production < 0:
-                raise ValueError("production_volume cannot be negative.")
+            if production is not None and (not math.isfinite(production) or production < 0):
+                raise ValueError("production_volume must be a finite, non-negative number.")
+            department = _clean_text(row.get("department"))
+            production_unit = _clean_text(row.get("production_unit"))
+            if department and len(department) > 120:
+                raise ValueError("department cannot exceed 120 characters.")
+            if production_unit and len(production_unit) > 30:
+                raise ValueError("production_unit cannot exceed 30 characters.")
 
             existing = db.scalar(select(ConsumptionRecord.id).where(
                 ConsumptionRecord.organization_id == organization_id,
@@ -128,17 +138,18 @@ def import_consumption_file(
             if existing:
                 raise ValueError("This source_record_id already exists in the workspace.")
 
+            seen_source_ids.add(source_record_id)
             accepted.append(ConsumptionRecord(
                 import_batch_id=batch.id,
                 organization_id=organization_id,
                 facility_id=facility_id,
-                department=_clean_text(row.get("department")),
+                department=department,
                 resource_type=resource_type,
                 timestamp=timestamp,
                 consumption_value=consumption,
                 unit=unit,
                 production_volume=production,
-                production_unit=_clean_text(row.get("production_unit")),
+                production_unit=production_unit,
                 source_record_id=source_record_id,
                 data_source="uploaded",
             ))
