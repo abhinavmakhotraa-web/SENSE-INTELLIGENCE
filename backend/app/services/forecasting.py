@@ -16,7 +16,6 @@ from app.models.consumption import ConsumptionRecord
 
 MODEL_NAME = "RandomForestRegressor"
 MIN_DAILY_OBSERVATIONS = 45
-MAX_FORECAST_HORIZON = 30
 MAX_FORECAST_RECORDS = 20_000
 LAG_DAYS = 7
 
@@ -28,11 +27,10 @@ class ForecastDataError(ValueError):
 def _features(values: list[float], days: list[date], target_index: int) -> list[float]:
     target_day = days[target_index]
     lags = values[target_index - LAG_DAYS:target_index]
-    day_of_week = target_day.weekday()
     day_of_year = target_day.timetuple().tm_yday
     return [
         *lags,
-        float(day_of_week),
+        float(target_day.weekday()),
         float(target_day.month),
         float(np.sin(2 * np.pi * day_of_year / 365.25)),
         float(np.cos(2 * np.pi * day_of_year / 365.25)),
@@ -71,7 +69,7 @@ def run_demand_forecast(
         for record in records
     ])
     daily = frame.groupby("day", as_index=False)["value"].sum().sort_values("day")
-    observed_days = [value for value in daily["day"].tolist()]
+    observed_days = daily["day"].tolist()
     values = daily["value"].astype(float).tolist()
 
     if len(values) < MIN_DAILY_OBSERVATIONS:
@@ -86,10 +84,9 @@ def run_demand_forecast(
     if not all(np.isfinite(values)) or any(value < 0 for value in values):
         raise ForecastDataError("History contains invalid or negative consumption values.")
 
-    days = observed_days
+    days = observed_days.copy()
     features = np.asarray([_features(values, days, index) for index in range(LAG_DAYS, len(values))])
     targets = np.asarray(values[LAG_DAYS:], dtype=float)
-    target_days = days[LAG_DAYS:]
     holdout_size = max(7, min(30, ceil(len(targets) * 0.2)))
     split = len(targets) - holdout_size
     if split < 30:
@@ -126,11 +123,8 @@ def run_demand_forecast(
     for step in range(1, horizon_days + 1):
         target_day = last_day + timedelta(days=step)
         target_index = len(recursive_values)
-        feature = _features(
-            recursive_values,
-            [*days, *[last_day + timedelta(days=i) for i in range(1, step + 1)]],
-            target_index,
-        )
+        future_days = [last_day + timedelta(days=index) for index in range(1, step + 1)]
+        feature = _features(recursive_values, [*days, *future_days], target_index)
         prediction = max(0.0, float(final_model.predict(np.asarray(feature).reshape(1, -1))[0]))
         recursive_values.append(prediction)
         days.append(target_day)
@@ -146,7 +140,7 @@ def run_demand_forecast(
             "facility_id": facility_id,
             "resource_type": resource_type,
             "unit": next(iter(units)),
-            "training_observations": len(values) - holdout_size,
+            "training_observations": split,
             "evaluation_observations": holdout_size,
             "metrics": metrics,
             "evaluation_method": "Chronological holdout; one-step-ahead predictions using only observations available before each target day.",
@@ -176,7 +170,7 @@ def run_demand_forecast(
         "model_name": MODEL_NAME,
         "model_version": sklearn.__version__,
         "status": "completed",
-        "training_observations": len(values) - holdout_size,
+        "training_observations": split,
         "evaluation_observations": holdout_size,
         "metrics": metrics,
         "evaluation_method": run.parameters["evaluation_method"],
