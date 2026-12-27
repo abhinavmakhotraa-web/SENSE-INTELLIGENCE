@@ -123,8 +123,8 @@ export const api = {
     request<DashboardSummary>("/analytics/summary", {}, token, organizationId),
   trend: (token: string, organizationId: string, resource: string, startDate: string, endDate: string) =>
     request<ConsumptionTrend>(`/analytics/trend?resource_type=${resource}&start_date=${startDate}&end_date=${endDate}`, {}, token, organizationId),
-  runAnomaly: (token: string, organizationId: string, resource: string) =>
-    request<AnomalyRun>("/analytics/anomalies/run?resource_type=" + encodeURIComponent(resource), { method: "POST" }, token, organizationId),
+  runAnomaly: (token: string, organizationId: string, resource: string | null) =>
+    request<AnomalyRun>("/analytics/anomalies/run" + (resource ? "?resource_type=" + encodeURIComponent(resource) : ""), { method: "POST" }, token, organizationId),
   runForecast: (token: string, organizationId: string, facilityId: string, resource: string, horizonDays: number) =>
     request<ForecastRun>(
       `/analytics/forecast/run?facility_id=${encodeURIComponent(facilityId)}&resource_type=${encodeURIComponent(resource)}&horizon_days=${horizonDays}`,
