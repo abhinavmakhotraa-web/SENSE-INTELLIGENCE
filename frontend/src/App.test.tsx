@@ -124,6 +124,6 @@ it("shows account and workspace settings from the authenticated session", async 
   fireEvent.click(screen.getByRole("button", { name: /settings/i }));
   expect(await screen.findByRole("heading", { name: /account and workspace information/i })).toBeInTheDocument();
   expect(screen.getAllByText("Test Operator").length).toBeGreaterThanOrEqual(2);
-  expect(screen.getByText("Test Manufacturing")).toBeInTheDocument();
+  expect(screen.getAllByText("Test Manufacturing").length).toBeGreaterThanOrEqual(2);
   expect(screen.getByText(organizationId)).toBeInTheDocument();
 });
