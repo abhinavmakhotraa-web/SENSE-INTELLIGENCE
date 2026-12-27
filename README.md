@@ -86,6 +86,20 @@ Set `VITE_API_BASE_URL` in `frontend/.env` to the backend API base URL. The fron
 
 Frontend: `http://localhost:5173`
 
+
+### Local container stack
+
+The repository includes a Docker Compose stack with PostgreSQL, FastAPI, and the React frontend. For local integration testing:
+
+```powershell
+Copy-Item .env.docker.example .env
+# Edit .env and set unique URL-safe POSTGRES_PASSWORD and JWT_SECRET_KEY values.
+docker compose up --build -d
+docker compose ps
+```
+
+Open the frontend at `http://localhost:8080` and the API docs at `http://localhost:8000/docs`. This stack runs in development mode and must not be exposed publicly. See [container development notes](documentation/container-development.md) for reset and deployment security requirements.
+
 ## Import template
 
 A blank CSV with the required column headers is available at `datasets/operational_data_template.csv`. Fill it with actual measured observations and set `organization_id` to the UUID returned by workspace registration. Do not import placeholder or invented values as operational measurements.
