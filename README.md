@@ -82,7 +82,7 @@ npm install
 npm run dev
 ```
 
-Set `VITE_API_BASE_URL` in `frontend/.env` to the backend API base URL. The frontend uses the authenticated APIs for workspace totals, daily consumption trends, CSV/Excel imports, and anomaly-analysis runs.
+Set `VITE_API_BASE_URL` in `frontend/.env` to the backend API base URL. The frontend uses authenticated APIs for workspace totals, daily consumption trends, CSV/Excel imports, anomaly-analysis runs, and demand forecasts. Forecasting is available at `POST /api/v1/analytics/forecast/run` with `facility_id`, `resource_type`, and `horizon_days` query parameters; retrieve a saved result with `GET /api/v1/analytics/forecast/{run_id}`. The current forecasting model requires at least 45 consecutive daily observations in a single unit, evaluates on a chronological holdout, and records MAE, RMSE, and R² with each analysis run.
 
 Frontend: `http://localhost:5173`
 
