@@ -36,4 +36,4 @@ class ImportBatchRead(BaseModel):
     accepted_rows: int
     rejected_rows: int
     created_at: datetime
-    issues: list[RowIssue] = []
+    issues: list[RowIssue] = Field(default_factory=list)
