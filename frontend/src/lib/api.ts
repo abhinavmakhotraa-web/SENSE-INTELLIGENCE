@@ -29,6 +29,34 @@ export type ConsumptionTrend = {
   end_date: string;
   points: TrendPoint[];
 };
+export type AnomalyFinding = {
+  id: string;
+  record_id: string;
+  facility_id: string;
+  resource_type: "electricity" | "water" | "fuel";
+  unit: string;
+  observed_at: string;
+  observed_value: number;
+  rolling_median: number;
+  anomaly_score: number;
+  robust_z_score: number;
+  severity: "low" | "medium" | "high";
+  explanation: string;
+};
+export type AnomalyRun = {
+  id: string;
+  organization_id: string;
+  analysis_type: string;
+  model_name: string;
+  model_version: string;
+  status: string;
+  parameters: Record<string, unknown>;
+  total_records: number;
+  groups_evaluated: number;
+  anomalies_found: number;
+  created_at: string;
+  findings: AnomalyFinding[];
+};
 export type ImportResult = {
   id: string;
   organization_id: string;
@@ -68,6 +96,8 @@ export const api = {
     request<DashboardSummary>("/analytics/summary", {}, token, organizationId),
   trend: (token: string, organizationId: string, resource: string, startDate: string, endDate: string) =>
     request<ConsumptionTrend>(`/analytics/trend?resource_type=${resource}&start_date=${startDate}&end_date=${endDate}`, {}, token, organizationId),
+  runAnomaly: (token: string, organizationId: string, resource: string) =>
+    request<AnomalyRun>("/analytics/anomalies/run?resource_type=" + encodeURIComponent(resource), { method: "POST" }, token, organizationId),
   importFile: (token: string, organizationId: string, file: File) => {
     const form = new FormData();
     form.append("file", file);
