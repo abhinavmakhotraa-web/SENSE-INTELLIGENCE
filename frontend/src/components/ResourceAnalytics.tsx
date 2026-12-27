@@ -1,0 +1,90 @@
+import { useEffect, useState } from "react";
+import { Activity, AlertCircle, CalendarRange, RefreshCw } from "lucide-react";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { api } from "../lib/api";
+import type { AuthSession, ConsumptionTrend } from "../lib/api";
+
+type Props = { session: AuthSession };
+type Resource = "electricity" | "water" | "fuel";
+
+function dateString(date: Date) {
+  return date.toISOString().slice(0, 10);
+}
+function format(value: number) {
+  return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value);
+}
+
+export default function ResourceAnalytics({ session }: Props) {
+  const organizationId = session.organizations[0]?.id;
+  const [resource, setResource] = useState<Resource>("electricity");
+  const [endDate, setEndDate] = useState(dateString(new Date()));
+  const [startDate, setStartDate] = useState(() => {
+    const start = new Date();
+    start.setUTCDate(start.getUTCDate() - 29);
+    return dateString(start);
+  });
+  const [trend, setTrend] = useState<ConsumptionTrend | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    if (!organizationId) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api.trend(session.access_token, organizationId, resource, startDate, endDate);
+      setTrend(result);
+    } catch (reason) {
+      setTrend(null);
+      setError(reason instanceof Error ? reason.message : "Analytics could not be loaded.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useEffect(() => { void load(); }, [resource, startDate, endDate, session.access_token, organizationId]);
+
+  const chartData = trend?.points.map(point => ({
+    day: new Date(point.day + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+    consumption: point.total_consumption,
+    records: point.record_count,
+  })) ?? [];
+  const total = trend?.points.reduce((sum, point) => sum + point.total_consumption, 0) ?? 0;
+  const observations = trend?.points.reduce((sum, point) => sum + point.record_count, 0) ?? 0;
+
+  return (
+    <section className="data-page">
+      <div className="section-heading"><div><span className="section-kicker">MEASURED PERFORMANCE</span><h2>Resource analytics</h2></div></div>
+      <div className="upload-panel glass-panel">
+        <div className="upload-heading"><div><span className="section-kicker">ANALYSIS WINDOW</span><h3>Inspect persisted consumption</h3></div><CalendarRange size={19} className="muted-icon" /></div>
+        <div className="forecast-fields analytics-fields">
+          <label>Resource<select value={resource} onChange={event => setResource(event.target.value as Resource)}><option value="electricity">Electricity</option><option value="water">Water</option><option value="fuel">Fuel</option></select></label>
+          <label>Start date<input type="date" value={startDate} max={endDate} onChange={event => setStartDate(event.target.value)} /></label>
+          <label>End date<input type="date" value={endDate} min={startDate} onChange={event => setEndDate(event.target.value)} /></label>
+        </div>
+        <button className="primary-button upload-action" onClick={() => void load()} disabled={busy}>{busy ? <><RefreshCw size={15} className="spin" /> Loading...</> : <><Activity size={15} /> Refresh analytics</>}</button>
+      </div>
+      {error && <div className="import-error" role="alert"><AlertCircle size={17} />{error}</div>}
+      <div className="forecast-metrics">
+        <div className="metric-card glass-panel"><span className="metric-label">Total consumption</span><div className="metric-value">{trend ? format(total) : "—"}<small>{trend?.unit || "unit"}</small></div><div className="metric-foot">Sum of persisted observations</div></div>
+        <div className="metric-card glass-panel"><span className="metric-label">Observations</span><div className="metric-value">{observations.toLocaleString()}</div><div className="metric-foot">Source records in selected period</div></div>
+        <div className="metric-card glass-panel"><span className="metric-label">Days with records</span><div className="metric-value">{trend?.points.length ?? "—"}</div><div className="metric-foot">No missing days are filled in this view</div></div>
+      </div>
+      <section className="chart-card glass-panel forecast-chart">
+        <div className="card-heading"><div><span className="section-kicker">HISTORICAL SERIES</span><h3>{resource[0].toUpperCase()+resource.slice(1)} consumption</h3><p>{startDate} to {endDate}</p></div></div>
+        <div className="chart-wrap">
+          {busy && !trend ? <div className="chart-empty">Loading persisted records...</div> : chartData.length === 0 ? <div className="chart-empty">{error ? "The selected series could not be loaded." : "No measured observations exist in this date range."}</div> :
+            <ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
+              <defs><linearGradient id="analyticsGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#72e6d2" stopOpacity={0.28} /><stop offset="95%" stopColor="#72e6d2" stopOpacity={0} /></linearGradient></defs>
+              <CartesianGrid stroke="rgba(157,181,211,0.09)" vertical={false} />
+              <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#73849d", fontSize: 11 }} dy={12} />
+              <YAxis axisLine={false} tickLine={false} tick={{ fill: "#73849d", fontSize: 11 }} />
+              <Tooltip contentStyle={{ background: "#111d30", border: "1px solid rgba(155,190,220,.18)", borderRadius: 12, color: "#eaf5ff" }} formatter={(value) => [format(Number(value)), trend?.unit ?? ""]} />
+              <Area type="monotone" dataKey="consumption" stroke="#72e6d2" strokeWidth={2.5} fill="url(#analyticsGradient)" />
+            </AreaChart></ResponsiveContainer>}
+        </div>
+        <div className="chart-foot"><span><i className="tiny-dot" /> Measured records only</span><span>{observations} observations</span></div>
+      </section>
+    </section>
+  );
+}
