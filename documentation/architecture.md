@@ -34,6 +34,10 @@ SQL database + versioned model artifacts
 - **ML layer:** training, temporal validation, inference, and model evaluation.
 - **Explanation layer:** deterministic explanations grounded in recorded model outputs and data evidence.
 
+## Implemented anomaly detection
+
+The first anomaly pipeline uses scikit-learn Isolation Forest, evaluated independently for each facility/resource/unit group. It requires at least 30 measured observations per group and excludes simulated records. Features include log-transformed consumption, deviation from a centred rolling median, and cyclical hour-of-day/day-of-week terms. Each run persists model configuration, group counts, anomaly scores, robust deviation scores, and findings. Mixed measurement units are never combined. An anomaly is a review signal—not proof of a fault or its cause. The initial synchronous endpoint caps a run at 50,000 records; larger workloads should move to a background worker before production scale.
+
 ## Frontend design system
 
 The visual language uses a dark spatial interface with restrained glassmorphism: translucent surfaces, subtle depth, layered navigation, fine borders, ambient lighting, and purposeful motion. Data visualization remains high-contrast and readable. Reduced-motion preferences are respected.
