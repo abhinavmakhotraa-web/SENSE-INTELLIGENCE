@@ -155,3 +155,33 @@ def test_user_cannot_read_another_organizations_data(client):
         headers=auth_headers(first, second["organizations"][0]["id"]),
     )
     assert response.status_code == 403
+
+
+def test_non_finite_consumption_is_rejected(client):
+    account = register(client)
+    organization_id = account["organizations"][0]["id"]
+    response = client.post(
+        "/api/v1/imports/consumption",
+        headers=auth_headers(account),
+        files={"file": ("usage.csv", make_csv([valid_row(organization_id, consumption_value=float("inf"))]), "text/csv")},
+    )
+    assert response.status_code == 201
+    assert response.json()["accepted_rows"] == 0
+    assert response.json()["rejected_rows"] == 1
+    assert "finite" in response.json()["issues"][0]["message"]
+
+
+def test_invalid_row_does_not_reserve_a_source_identifier(client):
+    account = register(client)
+    organization_id = account["organizations"][0]["id"]
+    response = client.post(
+        "/api/v1/imports/consumption",
+        headers=auth_headers(account),
+        files={"file": ("usage.csv", make_csv([
+            valid_row(organization_id, unit="gallons"),
+            valid_row(organization_id, source_record_id="meter-001"),
+        ]), "text/csv")},
+    )
+    assert response.status_code == 201
+    assert response.json()["accepted_rows"] == 1
+    assert response.json()["rejected_rows"] == 1
