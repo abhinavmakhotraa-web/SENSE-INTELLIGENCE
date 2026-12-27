@@ -180,7 +180,7 @@ function App() {
                 </ResponsiveContainer>
               </div>
               <div className="chart-foot"><span><i className="tiny-dot" /> Illustrative dataset</span><span>Updated when data is imported</span></div>
-            </motion.section>
+            </section>
 
             <section className="anomaly-card glass-panel reveal reveal-7">
               <div className="card-heading anomaly-heading"><div><span className="section-kicker">ATTENTION REQUIRED</span><h3>Anomaly signals</h3><p>Items flagged for investigation</p></div><button className="icon-button" aria-label="More anomaly options"><MoreHorizontal size={18} /></button></div>
@@ -191,7 +191,7 @@ function App() {
                 <div className="anomaly-item"><span className="anomaly-symbol low"><Fuel size={14} /></span><div><strong>Fuel baseline drift</strong><span>Utilities · Boiler 01</span></div><span className="severity low-text">Low</span></div>
               </div>
               <button className="text-link" onClick={() => setActiveNav("Anomaly detection")}>View anomaly centre <ArrowUpRight size={14} /></button>
-            </motion.section>
+            </section>
           </div>
 
           <section className="bottom-grid">
