@@ -26,7 +26,7 @@ SENSE INTELLIGENCE helps industrial teams understand, anticipate, and reduce ele
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | React, TypeScript, Vite, Tailwind CSS, Framer Motion, Recharts |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, CSS motion system, Recharts |
 | Backend | Python, FastAPI, Pydantic, SQLAlchemy |
 | Data | Pandas, NumPy, SQLite for local development; PostgreSQL for deployment |
 | Machine learning | scikit-learn; additional models only when validation justifies them |
@@ -58,7 +58,19 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
+Apply database migrations before using persistent data endpoints:
+
+```powershell
+alembic upgrade head
+```
+
+Copy `.env.example` to `.env` and set a long random `INGESTION_API_KEY`. Keep this key on the server; never put it in frontend code.
+
 API health endpoint: `http://127.0.0.1:8000/api/v1/health`
+Import endpoint: `POST /api/v1/imports/consumption` (multipart field: `file`; headers: `X-Ingestion-Key`, `X-Organization-ID`)
+Read endpoint: `GET /api/v1/imports/consumption` (same headers; optional `facility_id`, `resource_type`, `limit`, `offset` query parameters)
+
+The initial ingestion credential is a server-to-server development gate, not a substitute for end-user authentication or production tenant membership checks. Production deployment must enable the planned identity, role-based access, and organization-membership layer before exposing tenant data to end users.
 
 ### Frontend
 
