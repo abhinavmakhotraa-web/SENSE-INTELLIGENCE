@@ -60,6 +60,12 @@ function WorkspaceApp({ session, onLogout }: { session: AuthSession; onLogout: (
   const [loadingTrend, setLoadingTrend] = useState(false);
 
   useEffect(() => {
+    const handleExpiredSession = () => onLogout();
+    window.addEventListener("sense-auth-expired", handleExpiredSession);
+    return () => window.removeEventListener("sense-auth-expired", handleExpiredSession);
+  }, [onLogout]);
+
+  useEffect(() => {
     let active = true;
     setLoadingSummary(true);
     api.summary(session.access_token, organization.id)
