@@ -11,7 +11,7 @@ import {
 import AuthScreen from "./components/AuthScreen";
 import DataManagement from "./components/DataManagement";
 import { api } from "./lib/api";
-import type { AuthSession, ConsumptionTrend, DashboardSummary, ResourceSummary } from "./lib/api";
+import type { AnomalyRun, AuthSession, ConsumptionTrend, DashboardSummary, ResourceSummary } from "./lib/api";
 
 type Resource = "electricity" | "water" | "fuel";
 type Range = "1D" | "7D" | "30D";
@@ -51,6 +51,9 @@ function WorkspaceApp({ session, onLogout }: { session: AuthSession; onLogout: (
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [trend, setTrend] = useState<ConsumptionTrend | null>(null);
+  const [anomalyRun, setAnomalyRun] = useState<AnomalyRun | null>(null);
+  const [anomalyError, setAnomalyError] = useState("");
+  const [runningAnomaly, setRunningAnomaly] = useState(false);
   const [summaryError, setSummaryError] = useState("");
   const [trendError, setTrendError] = useState("");
   const [loadingSummary, setLoadingSummary] = useState(true);
@@ -78,6 +81,19 @@ function WorkspaceApp({ session, onLogout }: { session: AuthSession; onLogout: (
       .finally(() => { if (active) setLoadingTrend(false); });
     return () => { active = false; };
   }, [session, organization.id, resource, range, summary?.latest_record_at]);
+
+  async function runAnomalyAnalysis() {
+    setRunningAnomaly(true);
+    setAnomalyError("");
+    try {
+      const result = await api.runAnomaly(session.access_token, organization.id, resource);
+      setAnomalyRun(result);
+    } catch (error) {
+      setAnomalyError(error instanceof Error ? error.message : "Anomaly analysis could not be completed.");
+    } finally {
+      setRunningAnomaly(false);
+    }
+  }
 
   const chartData = useMemo(() => (trend?.points ?? []).map(point => ({
     label: new Date(point.day + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }),
@@ -180,10 +196,13 @@ function WorkspaceApp({ session, onLogout }: { session: AuthSession; onLogout: (
               </section>
 
               <section className="anomaly-card glass-panel reveal reveal-7">
-                <div className="card-heading anomaly-heading"><div><span className="section-kicker">ANALYSIS STATUS</span><h3>Anomaly detection</h3><p>Evidence-based operational signals</p></div><ShieldAlert size={18} className="muted-icon" /></div>
-                <div className="anomaly-score"><div className="score-ring"><span>—</span></div><div><strong>Analysis not run</strong><p>No anomaly result is being assumed.</p></div></div>
-                <div className="analysis-note"><Activity size={17} /><p>Anomaly detection will run after the dataset passes completeness, frequency and history checks. Results will be based on your persisted measurements.</p></div>
-                <button className="text-link" onClick={() => setActiveNav("Anomaly detection")}>Open analysis centre <ArrowUpRight size={14} /></button>
+                <div className="card-heading anomaly-heading"><div><span className="section-kicker">ANALYSIS STATUS</span><h3>Anomaly detection</h3><p>Isolation Forest · measured records only</p></div><ShieldAlert size={18} className="muted-icon" /></div>
+                <div className="anomaly-score"><div className="score-ring"><span>{anomalyRun ? anomalyRun.anomalies_found.toString().padStart(2, "0") : "—"}</span></div><div><strong>{anomalyRun ? (anomalyRun.status === "insufficient_data" ? "More history required" : "Analysis completed") : "Analysis not run"}</strong><p>{anomalyRun ? anomalyRun.total_records + " records · " + anomalyRun.groups_evaluated + " eligible groups" : "No anomaly result is being assumed."}</p></div></div>
+                {anomalyError && <p className="anomaly-error" role="alert">{anomalyError}</p>}
+                {anomalyRun?.status === "insufficient_data" && <div className="analysis-note"><Activity size={17} /><p>At least 30 measured observations are required for each facility, resource and unit group.</p></div>}
+                {anomalyRun && anomalyRun.status === "completed" && anomalyRun.findings.length === 0 && <div className="analysis-note"><Activity size={17} /><p>No records were flagged in this run. This does not prove that the operation is free of faults.</p></div>}
+                {anomalyRun && anomalyRun.findings.length > 0 && <div className="anomaly-results">{anomalyRun.findings.slice(0, 4).map(finding => <div className="anomaly-result" key={finding.id}><span className={"severity " + finding.severity + "-text"}>{finding.severity}</span><div><strong>{finding.facility_id} · {finding.resource_type}</strong><p>{formatAmount(finding.observed_value)} {finding.unit} · {finding.explanation}</p></div></div>)}</div>}
+                <button className="text-link" disabled={runningAnomaly} onClick={runAnomalyAnalysis}>{runningAnomaly ? "Running analysis..." : "Run anomaly analysis"} <ArrowUpRight size={14} /></button>
               </section>
             </div>
 
