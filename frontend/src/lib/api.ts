@@ -125,6 +125,13 @@ export const api = {
     request<ConsumptionTrend>(`/analytics/trend?resource_type=${resource}&start_date=${startDate}&end_date=${endDate}`, {}, token, organizationId),
   runAnomaly: (token: string, organizationId: string, resource: string) =>
     request<AnomalyRun>("/analytics/anomalies/run?resource_type=" + encodeURIComponent(resource), { method: "POST" }, token, organizationId),
+  runForecast: (token: string, organizationId: string, facilityId: string, resource: string, horizonDays: number) =>
+    request<ForecastRun>(
+      `/analytics/forecast/run?facility_id=${encodeURIComponent(facilityId)}&resource_type=${encodeURIComponent(resource)}&horizon_days=${horizonDays}`,
+      { method: "POST" },
+      token,
+      organizationId,
+    ),
   importFile: (token: string, organizationId: string, file: File) => {
     const form = new FormData();
     form.append("file", file);
