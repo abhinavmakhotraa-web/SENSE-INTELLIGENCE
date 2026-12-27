@@ -70,6 +70,13 @@ export type ImportResult = {
   issues: { row_number: number; field: string; message: string }[];
 };
 
+export class ApiError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api/v1").replace(/\/$/, "");
 
 async function request<T>(path: string, options: RequestInit = {}, token?: string, organizationId?: string): Promise<T> {
@@ -82,7 +89,8 @@ async function request<T>(path: string, options: RequestInit = {}, token?: strin
   if (!response.ok) {
     const detail = body?.detail;
     const message = typeof detail === "string" ? detail : Array.isArray(detail) ? detail.map((item: { msg?: string }) => item.msg).join("; ") : "The request could not be completed.";
-    throw new Error(message);
+    if (response.status === 401 && token && typeof window !== "undefined") window.dispatchEvent(new Event("sense-auth-expired"));
+    throw new ApiError(message, response.status);
   }
   return body as T;
 }
