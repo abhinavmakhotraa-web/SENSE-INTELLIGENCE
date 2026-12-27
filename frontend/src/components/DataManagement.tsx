@@ -48,7 +48,7 @@ export default function DataManagement({ session }: Props) {
           <strong>{file ? file.name : "Choose a file to upload"}</strong>
           <span>{file ? `${(file.size / 1024).toFixed(1)} KB selected` : "CSV, XLSX or XLSM · One observation per row"}</span>
         </label>
-        <div className="schema-note"><strong>Required columns:</strong> organization_id, facility_id, resource_type, timestamp, consumption_value, unit, source_record_id. The organization_id in every row must match your workspace ID.</div>
+        <div className="schema-note"><strong>Required columns:</strong> organization_id, facility_id, resource_type, timestamp, consumption_value, unit, source_record_id. The organization_id in every row must match your workspace ID.<div className="workspace-id"><span>Workspace ID: <code>{organizationId}</code></span><button type="button" onClick={() => organizationId && navigator.clipboard?.writeText(organizationId)}>Copy ID</button></div><a className="template-link" href="/templates/operational_data_template.csv" download>Download blank CSV template</a></div>
         <button className="primary-button upload-action" disabled={!file || busy} onClick={upload}>{busy ? <><RefreshCw size={15} className="spin" /> Importing...</> : <><FileUp size={15} /> Import operational data</>}</button>
         {error && <div className="import-error" role="alert"><AlertCircle size={17} />{error}</div>}
         {result && <div className="import-result" role="status">
