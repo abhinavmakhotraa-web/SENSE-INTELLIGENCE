@@ -57,3 +57,18 @@ jobs:
         run: npm test
       - name: Build production bundle
         run: npm run build
+
+
+  container:
+    name: Container configuration and image builds
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci-url-safe-password-123456
+      JWT_SECRET_KEY: ci-only-random-secret-value-at-least-32-characters
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate Compose configuration
+        run: docker compose config --quiet
+      - name: Build API and frontend images
+        run: docker compose build
