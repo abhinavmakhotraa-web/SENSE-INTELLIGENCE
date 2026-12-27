@@ -1,5 +1,3 @@
-from io import BytesIO
-
 import pandas as pd
 import pytest
 from fastapi.testclient import TestClient
@@ -7,15 +5,15 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.core.config import settings
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
 from app.models.consumption import ConsumptionRecord, ImportBatch
+from app.models.identity import Organization, OrganizationMembership, User
 
 
 @pytest.fixture()
-def client(monkeypatch):
+def client():
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     TestingSession = sessionmaker(bind=engine, autoflush=False, autocommit=False)
     Base.metadata.create_all(bind=engine)
@@ -27,7 +25,6 @@ def client(monkeypatch):
         finally:
             db.close()
 
-    monkeypatch.setattr(settings, "ingestion_api_key", "test-secret")
     app.dependency_overrides[get_db] = override_get_db
     with TestClient(app) as test_client:
         yield test_client
@@ -39,9 +36,9 @@ def make_csv(rows: list[dict]) -> bytes:
     return pd.DataFrame(rows).to_csv(index=False).encode()
 
 
-def valid_row(**overrides):
+def valid_row(organization_id: str, **overrides):
     row = {
-        "organization_id": "org-1", "facility_id": "plant-1", "department": "assembly",
+        "organization_id": organization_id, "facility_id": "plant-1", "department": "assembly",
         "resource_type": "electricity", "timestamp": "2026-01-01T10:00:00Z",
         "consumption_value": 12.5, "unit": "kwh", "source_record_id": "meter-001",
         "production_volume": 20, "production_unit": "units",
@@ -50,25 +47,65 @@ def valid_row(**overrides):
     return row
 
 
-def test_import_persists_real_uploaded_rows_and_provenance(client):
+def register(client: TestClient, email: str = "owner@example.com") -> dict:
+    response = client.post("/api/v1/auth/register", json={
+        "full_name": "Workspace Owner",
+        "email": email,
+        "password": "A-Strong-Test-Password-2026",
+        "organization_name": "Northstar Manufacturing",
+    })
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def auth_headers(account: dict, organization_id: str | None = None) -> dict:
+    org_id = organization_id or account["organizations"][0]["id"]
+    return {
+        "Authorization": f"Bearer {account['access_token']}",
+        "X-Organization-ID": org_id,
+    }
+
+
+def test_registration_and_login_issue_authenticated_tokens(client):
+    account = register(client)
+    assert account["organizations"][0]["role"] == "owner"
+    response = client.post("/api/v1/auth/login", json={
+        "email": "OWNER@example.com",
+        "password": "A-Strong-Test-Password-2026",
+    })
+    assert response.status_code == 200
+    assert response.json()["token_type"] == "bearer"
+    profile = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {response.json()['access_token']}"})
+    assert profile.status_code == 200
+    assert profile.json()["email"] == "owner@example.com"
+
+
+def test_import_persists_uploaded_rows_and_provenance(client):
+    account = register(client)
+    organization_id = account["organizations"][0]["id"]
     response = client.post(
         "/api/v1/imports/consumption",
-        headers={"X-Organization-ID": "org-1", "X-Ingestion-Key": "test-secret"},
-        files={"file": ("usage.csv", make_csv([valid_row()]), "text/csv")},
+        headers=auth_headers(account),
+        files={"file": ("usage.csv", make_csv([valid_row(organization_id)]), "text/csv")},
     )
-    assert response.status_code == 201
+    assert response.status_code == 201, response.text
     payload = response.json()
     assert payload["accepted_rows"] == 1
     assert payload["rejected_rows"] == 0
     assert payload["data_source"] == "uploaded"
     assert payload["status"] == "accepted"
+    rows = client.get("/api/v1/imports/consumption", headers=auth_headers(account))
+    assert rows.status_code == 200
+    assert len(rows.json()) == 1
+    assert rows.json()[0]["consumption_value"] == 12.5
 
 
-def test_import_rejects_rows_for_another_organization(client):
+def test_import_rejects_rows_claiming_another_organization(client):
+    account = register(client)
     response = client.post(
         "/api/v1/imports/consumption",
-        headers={"X-Organization-ID": "org-1", "X-Ingestion-Key": "test-secret"},
-        files={"file": ("usage.csv", make_csv([valid_row(organization_id="org-2")]), "text/csv")},
+        headers=auth_headers(account),
+        files={"file": ("usage.csv", make_csv([valid_row("00000000-0000-0000-0000-000000000000")]), "text/csv")},
     )
     assert response.status_code == 201
     assert response.json()["accepted_rows"] == 0
@@ -76,20 +113,35 @@ def test_import_rejects_rows_for_another_organization(client):
 
 
 def test_duplicate_source_record_is_rejected(client):
+    account = register(client)
+    organization_id = account["organizations"][0]["id"]
     response = client.post(
         "/api/v1/imports/consumption",
-        headers={"X-Organization-ID": "org-1", "X-Ingestion-Key": "test-secret"},
-        files={"file": ("usage.csv", make_csv([valid_row(), valid_row(source_record_id="meter-001")]), "text/csv")},
+        headers=auth_headers(account),
+        files={"file": ("usage.csv", make_csv([
+            valid_row(organization_id),
+            valid_row(organization_id, source_record_id="meter-001"),
+        ]), "text/csv")},
     )
     assert response.status_code == 201
     assert response.json()["accepted_rows"] == 1
     assert response.json()["rejected_rows"] == 1
 
 
-def test_upload_requires_ingestion_key(client):
+def test_import_requires_login(client):
     response = client.post(
         "/api/v1/imports/consumption",
-        headers={"X-Organization-ID": "org-1"},
-        files={"file": ("usage.csv", make_csv([valid_row()]), "text/csv")},
+        headers={"X-Organization-ID": "00000000-0000-0000-0000-000000000000"},
+        files={"file": ("usage.csv", make_csv([valid_row("00000000-0000-0000-0000-000000000000")]), "text/csv")},
     )
     assert response.status_code == 401
+
+
+def test_user_cannot_read_another_organizations_data(client):
+    first = register(client, "first@example.com")
+    second = register(client, "second@example.com")
+    response = client.get(
+        "/api/v1/imports/consumption",
+        headers=auth_headers(first, second["organizations"][0]["id"]),
+    )
+    assert response.status_code == 403
