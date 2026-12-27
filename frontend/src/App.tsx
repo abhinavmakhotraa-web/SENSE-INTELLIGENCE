@@ -12,6 +12,7 @@ import AuthScreen from "./components/AuthScreen";
 import DataManagement from "./components/DataManagement";
 import ResourceAnalytics from "./components/ResourceAnalytics";
 import AnomalyDetection from "./components/AnomalyDetection";
+import Optimization from "./components/Optimization";
 import Forecasting from "./components/Forecasting";
 import { api } from "./lib/api";
 import type { AnomalyRun, AuthSession, ConsumptionTrend, DashboardSummary, ResourceSummary } from "./lib/api";
@@ -156,7 +157,7 @@ function WorkspaceApp({ session, onLogout }: { session: AuthSession; onLogout: (
         </header>
 
         <div className="content-wrap">
-          {activeNav === "Data management" ? <DataManagement session={session} /> : activeNav === "Forecasting" ? <Forecasting session={session} /> : activeNav === "Resource analytics" ? <ResourceAnalytics session={session} /> : activeNav === "Anomaly detection" ? <AnomalyDetection session={session} /> : activeNav === "Overview" ? <>
+          {activeNav === "Data management" ? <DataManagement session={session} /> : activeNav === "Forecasting" ? <Forecasting session={session} /> : activeNav === "Resource analytics" ? <ResourceAnalytics session={session} /> : activeNav === "Anomaly detection" ? <AnomalyDetection session={session} /> : activeNav === "Optimization" ? <Optimization session={session} /> : activeNav === "Overview" ? <>
             <section className="welcome-row reveal reveal-1">
               <div><div className="eyebrow"><span className="eyebrow-line" /> INDUSTRIAL RESOURCE INTELLIGENCE</div><h1>Welcome, <span>{session.full_name.split(" ")[0]}.</span></h1><p className="welcome-subtitle">Your operational picture, built from your organization's data.</p></div>
               <div className="welcome-actions"><div className="date-pill"><span className="date-dot" /> {todayLabel}</div><button className="primary-button" onClick={() => setActiveNav("Data management")}><UploadCloud size={16} /> Import data</button></div>
