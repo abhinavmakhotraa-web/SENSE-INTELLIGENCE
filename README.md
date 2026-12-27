@@ -69,7 +69,7 @@ Copy `.env.example` to `.env`. The development configuration includes a local JW
 API health endpoint: `http://127.0.0.1:8000/api/v1/health`
 Authentication endpoints: `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, and `GET /api/v1/auth/me`.
 
-Consumption import: `POST /api/v1/imports/consumption` (multipart field: `file`). Consumption read: `GET /api/v1/imports/consumption` (optional `facility_id`, `resource_type`, `limit`, `offset`). Import and read requests require an access token in `Authorization: Bearer <token>` and the selected organization ID in `X-Organization-ID`.
+Consumption import: `POST /api/v1/imports/consumption` (multipart field: `file`). Consumption read/export: `GET /api/v1/imports/consumption` (optional `facility_id`, `resource_type`, `start_date`, `end_date`, `limit`, `offset`). Import and read requests require an access token in `Authorization: Bearer <token>` and the selected organization ID in `X-Organization-ID`.
 
 Registration creates a workspace owner in development. Roles are enforced for data import (owner, admin, analyst); all authenticated organization members can read that organization's records. The backend checks membership on every organization-scoped request. Public registration and unverified sign-in are blocked in production until email verification, abuse/rate controls, password reset, and monitoring are implemented. Production startup rejects the development JWT secret and SQLite database.
 
@@ -82,7 +82,7 @@ npm install
 npm run dev
 ```
 
-Set `VITE_API_BASE_URL` in `frontend/.env` to the backend API base URL. The frontend uses authenticated APIs for workspace totals, daily consumption trends, CSV/Excel imports, anomaly-analysis runs, demand forecasts, and measured-baseline optimization scenarios. Forecasting is available at `POST /api/v1/analytics/forecast/run` with `facility_id`, `resource_type`, and `horizon_days` query parameters; retrieve a saved result with `GET /api/v1/analytics/forecast/{run_id}`. The current forecasting model requires at least 45 consecutive daily observations in a single unit, evaluates on a chronological holdout, and records MAE, RMSE, and R² with each analysis run.
+Set `VITE_API_BASE_URL` in `frontend/.env` to the backend API base URL. The frontend uses authenticated APIs for workspace totals, daily consumption trends, CSV/Excel imports, anomaly-analysis runs, demand forecasts, measured-baseline optimization scenarios, and organization-scoped CSV exports. Forecasting is available at `POST /api/v1/analytics/forecast/run` with `facility_id`, `resource_type`, and `horizon_days` query parameters; retrieve a saved result with `GET /api/v1/analytics/forecast/{run_id}`. The current forecasting model requires at least 45 consecutive daily observations in a single unit, evaluates on a chronological holdout, and records MAE, RMSE, and R² with each analysis run.
 
 Frontend: `http://localhost:5173`
 
