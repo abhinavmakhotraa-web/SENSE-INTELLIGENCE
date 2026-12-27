@@ -64,13 +64,14 @@ Apply database migrations before using persistent data endpoints:
 alembic upgrade head
 ```
 
-Copy `.env.example` to `.env` and set a long random `INGESTION_API_KEY`. Keep this key on the server; never put it in frontend code.
+Copy `.env.example` to `.env`. The development configuration includes a local JWT secret; replace it with a unique secret before deployment.
 
 API health endpoint: `http://127.0.0.1:8000/api/v1/health`
-Import endpoint: `POST /api/v1/imports/consumption` (multipart field: `file`; headers: `X-Ingestion-Key`, `X-Organization-ID`)
-Read endpoint: `GET /api/v1/imports/consumption` (same headers; optional `facility_id`, `resource_type`, `limit`, `offset` query parameters)
+Authentication endpoints: `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, and `GET /api/v1/auth/me`.
 
-The initial ingestion credential is a server-to-server development gate, not a substitute for end-user authentication or production tenant membership checks. Production deployment must enable the planned identity, role-based access, and organization-membership layer before exposing tenant data to end users.
+Consumption import: `POST /api/v1/imports/consumption` (multipart field: `file`). Consumption read: `GET /api/v1/imports/consumption` (optional `facility_id`, `resource_type`, `limit`, `offset`). Import and read requests require an access token in `Authorization: Bearer <token>` and the selected organization ID in `X-Organization-ID`.
+
+Registration creates a workspace owner. Roles are enforced for data import (owner, admin, analyst); all authenticated organization members can read that organization's records. The backend checks membership on every organization-scoped request. Production registration remains a deployment decision: configure email verification, login/register rate limits, password reset, monitoring, and a secure secret before opening registration to the public. Production startup rejects the development JWT secret and SQLite database.
 
 ### Frontend
 
