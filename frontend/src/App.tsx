@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  Activity, ArrowDownRight, ArrowUpRight, Bell, ChevronDown, CircleHelp, Command,
-  Droplets, Factory, FileUp, Fuel, Gauge, LayoutDashboard, Leaf, LogOut, Menu,
+  Activity, ArrowUpRight, ChevronDown, CircleHelp, Command,
+  Droplets, Factory, Fuel, Gauge, LayoutDashboard, Leaf, LogOut, Menu,
   MoreHorizontal, Settings2, ShieldAlert, SlidersHorizontal, Sparkles, TrendingUp,
   UploadCloud, Waves, Zap
 } from "lucide-react";
@@ -10,7 +10,8 @@ import {
 } from "recharts";
 import AuthScreen from "./components/AuthScreen";
 import DataManagement from "./components/DataManagement";
-import { api, AuthSession, ConsumptionTrend, DashboardSummary, ResourceSummary } from "./lib/api";
+import { api } from "./lib/api";
+import type { AuthSession, ConsumptionTrend, DashboardSummary, ResourceSummary } from "./lib/api";
 
 type Resource = "electricity" | "water" | "fuel";
 type Range = "1D" | "7D" | "30D";
