@@ -89,6 +89,20 @@ export type ForecastRun = {
   created_at: string;
 };
 
+export type ConsumptionRecord = {
+  id: string;
+  facility_id: string;
+  department: string | null;
+  resource_type: "electricity" | "water" | "fuel";
+  timestamp: string;
+  consumption_value: number;
+  unit: string;
+  production_volume: number | null;
+  production_unit: string | null;
+  source_record_id: string;
+  data_source: "uploaded" | "user_entered" | "simulated";
+};
+
 export type OptimizationScenario = {
   id: string;
   organization_id: string;
@@ -154,6 +168,13 @@ export const api = {
       token,
       organizationId,
     ),
+  listRecords: (token: string, organizationId: string, limit: number, offset: number, resource: string | null, startDate: string | null, endDate: string | null) => {
+    const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+    if (resource) params.set("resource_type", resource);
+    if (startDate) params.set("start_date", startDate);
+    if (endDate) params.set("end_date", endDate);
+    return request<ConsumptionRecord[]>(`/imports/consumption?${params.toString()}`, {}, token, organizationId);
+  },
   createOptimizationScenario: (token: string, organizationId: string, payload: {
     facility_id: string;
     resource_type: string;
