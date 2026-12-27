@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
@@ -13,6 +14,15 @@ class Settings(BaseSettings):
     allow_public_registration: bool = True
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    @model_validator(mode="after")
+    def validate_production_secrets(self):
+        if self.environment.lower() == "production":
+            if len(self.jwt_secret_key) < 32 or self.jwt_secret_key.startswith("development-only"):
+                raise ValueError("Production requires a unique JWT_SECRET_KEY of at least 32 characters.")
+            if self.database_url.startswith("sqlite"):
+                raise ValueError("Production must use PostgreSQL or another supported server database.")
+        return self
 
 @lru_cache
 def get_settings() -> Settings:
