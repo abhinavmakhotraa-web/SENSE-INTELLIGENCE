@@ -112,3 +112,18 @@ it("runs anomaly detection using the authenticated workspace API", async () => {
   expect(await screen.findByText(/analysis completed/i)).toBeInTheDocument();
   expect(screen.getByText(/plant-a · electricity/i)).toBeInTheDocument();
 });
+
+
+it("shows account and workspace settings from the authenticated session", async () => {
+  mockApi();
+  render(<App />);
+  fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "operator@example.com" } });
+  fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "test-password" } });
+  fireEvent.click(screen.getByRole("button", { name: /sign in to workspace/i }));
+  await screen.findByText(/no operational records yet/i);
+  fireEvent.click(screen.getByRole("button", { name: /settings/i }));
+  expect(await screen.findByRole("heading", { name: /account and workspace information/i })).toBeInTheDocument();
+  expect(screen.getByText("Test Operator")).toBeInTheDocument();
+  expect(screen.getByText("Test Manufacturing")).toBeInTheDocument();
+  expect(screen.getByText(organizationId)).toBeInTheDocument();
+});
