@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
 import {
   Activity, ArrowDownRight, ArrowUpRight, Bell, ChevronDown, CircleHelp,
   Command, Factory, Gauge, LayoutDashboard, Leaf, Menu, Search, Settings2,
@@ -120,7 +119,7 @@ function App() {
         </header>
 
         <div className="content-wrap">
-          <motion.section className="welcome-row" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55 }}>
+          <section className="welcome-row reveal reveal-1">
             <div>
               <div className="eyebrow"><span className="eyebrow-line" /> INDUSTRIAL RESOURCE INTELLIGENCE</div>
               <h1>Good morning, <span>Northstar.</span></h1>
@@ -130,13 +129,13 @@ function App() {
               <div className="date-pill"><span className="date-dot" /> Monday, 27 December 2026</div>
               <button className="primary-button" onClick={() => setActiveNav("Data management")}><UploadCloud size={16} /> Import data</button>
             </div>
-          </motion.section>
+          </section>
 
-          <motion.div className="notice-strip" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.18 }}>
+          <div className="notice-strip reveal reveal-2">
             <div className="notice-icon"><Sparkles size={15} /></div>
             <p><strong>Workspace preview</strong> · Illustrative figures are shown until your organization imports its operational data.</p>
             <button onClick={() => setActiveNav("Data management")}>Connect data <ArrowUpRight size={14} /></button>
-          </motion.div>
+          </div>
 
           <section className="section-heading">
             <div><span className="section-kicker">LIVE PICTURE</span><h2>Resource overview</h2></div>
@@ -147,21 +146,20 @@ function App() {
             {resources.map((item, index) => {
               const Icon = item.name === "Electricity" ? Zap : item.name === "Water" ? Droplets : Fuel;
               return (
-                <motion.button key={item.name} className={`metric-card glass-panel ${resource === item.name ? "metric-selected" : ""}`}
-                  onClick={() => setResource(item.name)} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.12 + index * 0.08, duration: 0.45 }}>
+                <button key={item.name} className={`metric-card glass-panel reveal reveal-${index + 3} ${resource === item.name ? "metric-selected" : ""}`}
+                  onClick={() => setResource(item.name)}>
                   <div className="metric-top"><span className={`metric-icon ${item.color}`}><Icon size={18} /></span><span className="metric-menu"><MoreHorizontal size={18} /></span></div>
                   <span className="metric-label">{item.name} consumption</span>
                   <div className="metric-value">{item.amount}<small>{item.unit}</small></div>
                   <div className="metric-foot"><span className={item.positive ? "trend-good" : "trend-warn"}>{item.positive ? <ArrowDownRight size={14} /> : <ArrowUpRight size={14} />}{item.change}</span><span>vs. previous period</span></div>
                   <div className={`metric-glow ${item.color}`} />
-                </motion.button>
+                </button>
               );
             })}
           </div>
 
           <div className="insight-grid">
-            <motion.section className="chart-card glass-panel" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.28 }}>
+            <section className="chart-card glass-panel reveal reveal-6">
               <div className="card-heading">
                 <div><span className="section-kicker">CONSUMPTION PATTERN</span><h3>{resource} usage</h3><p>Resource demand across your operation</p></div>
                 <div className="range-switch" role="group" aria-label="Chart time range">
@@ -184,7 +182,7 @@ function App() {
               <div className="chart-foot"><span><i className="tiny-dot" /> Illustrative dataset</span><span>Updated when data is imported</span></div>
             </motion.section>
 
-            <motion.section className="anomaly-card glass-panel" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38 }}>
+            <section className="anomaly-card glass-panel reveal reveal-7">
               <div className="card-heading anomaly-heading"><div><span className="section-kicker">ATTENTION REQUIRED</span><h3>Anomaly signals</h3><p>Items flagged for investigation</p></div><button className="icon-button" aria-label="More anomaly options"><MoreHorizontal size={18} /></button></div>
               <div className="anomaly-score"><div className="score-ring"><span>04</span></div><div><strong>Signals to review</strong><p>Illustrative preview only</p></div></div>
               <div className="anomaly-list">
