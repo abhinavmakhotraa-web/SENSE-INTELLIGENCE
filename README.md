@@ -83,6 +83,10 @@ npm run dev
 
 Frontend: `http://localhost:5173`
 
+## Import template
+
+A blank CSV with the required column headers is available at `datasets/operational_data_template.csv`. Fill it with actual measured observations and set `organization_id` to the UUID returned by workspace registration. Do not import placeholder or invented values as operational measurements.
+
 ## Data integrity
 
 Any generated sample data must be visibly identified as sample/simulated. Production analytics must be derived from the organization's persisted data. No simulated result may be presented as a measured industrial saving or a validated model outcome.
