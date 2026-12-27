@@ -77,9 +77,12 @@ Registration creates a workspace owner in development. Roles are enforced for da
 
 ```powershell
 cd frontend
+Copy-Item .env.example .env
 npm install
 npm run dev
 ```
+
+Set `VITE_API_BASE_URL` in `frontend/.env` to the backend API base URL. The frontend uses the authenticated APIs for workspace totals, daily consumption trends, CSV/Excel imports, and anomaly-analysis runs.
 
 Frontend: `http://localhost:5173`
 
