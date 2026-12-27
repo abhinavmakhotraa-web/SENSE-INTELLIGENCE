@@ -18,8 +18,8 @@ SENSE INTELLIGENCE helps industrial teams understand, anticipate, and reduce ele
 1. Resource consumption intelligence for electricity, water, and fuel.
 2. Department and facility-level analysis.
 3. ML-based anomaly detection with severity and evidence, using persisted Isolation Forest analysis runs.
-4. Resource demand forecasting with configurable horizons.
-5. Constraint-aware optimization and estimated savings scenarios.
+4. Resource demand forecasting with configurable horizons and chronological holdout evaluation.
+5. Transparent what-if optimization scenarios based on measured baselines and user-entered assumptions.
 6. Explanations, audit history, and exportable reports.
 
 ## Technology
@@ -82,7 +82,7 @@ npm install
 npm run dev
 ```
 
-Set `VITE_API_BASE_URL` in `frontend/.env` to the backend API base URL. The frontend uses authenticated APIs for workspace totals, daily consumption trends, CSV/Excel imports, anomaly-analysis runs, and demand forecasts. Forecasting is available at `POST /api/v1/analytics/forecast/run` with `facility_id`, `resource_type`, and `horizon_days` query parameters; retrieve a saved result with `GET /api/v1/analytics/forecast/{run_id}`. The current forecasting model requires at least 45 consecutive daily observations in a single unit, evaluates on a chronological holdout, and records MAE, RMSE, and R² with each analysis run.
+Set `VITE_API_BASE_URL` in `frontend/.env` to the backend API base URL. The frontend uses authenticated APIs for workspace totals, daily consumption trends, CSV/Excel imports, anomaly-analysis runs, demand forecasts, and measured-baseline optimization scenarios. Forecasting is available at `POST /api/v1/analytics/forecast/run` with `facility_id`, `resource_type`, and `horizon_days` query parameters; retrieve a saved result with `GET /api/v1/analytics/forecast/{run_id}`. The current forecasting model requires at least 45 consecutive daily observations in a single unit, evaluates on a chronological holdout, and records MAE, RMSE, and R² with each analysis run.
 
 Frontend: `http://localhost:5173`
 
