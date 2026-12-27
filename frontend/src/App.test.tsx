@@ -1,23 +1,90 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 
-describe("SENSE INTELLIGENCE dashboard shell", () => {
-  it("renders the workspace and identifies preview figures as illustrative", () => {
+const organizationId = "123e4567-e89b-42d3-a456-426614174000";
+const authResponse = {
+  access_token: "test-access-token",
+  token_type: "bearer",
+  expires_in: 1800,
+  user_id: "user-1",
+  full_name: "Test Operator",
+  email: "operator@example.com",
+  organizations: [{ id: organizationId, name: "Test Manufacturing", role: "owner" }],
+};
+const emptySummary = {
+  record_count: 0,
+  facility_count: 0,
+  latest_record_at: null,
+  resources: [],
+  data_status: "empty",
+};
+const emptyTrend = {
+  resource_type: "electricity",
+  unit: "",
+  start_date: "2026-01-01",
+  end_date: "2026-01-07",
+  points: [],
+};
+
+function jsonResponse(body: unknown, status = 200) {
+  return { ok: status >= 200 && status < 300, status, json: async () => body } as Response;
+}
+
+function mockApi(importResponse?: unknown) {
+  return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+    const url = String(input);
+    if (url.endsWith("/auth/login")) return jsonResponse(authResponse);
+    if (url.endsWith("/analytics/summary")) return jsonResponse(emptySummary);
+    if (url.includes("/analytics/trend")) return jsonResponse(emptyTrend);
+    if (url.endsWith("/imports/consumption")) return jsonResponse(importResponse ?? {
+      id: "batch-1", organization_id: organizationId, original_filename: "meter.csv",
+      data_source: "uploaded", status: "accepted", total_rows: 1, accepted_rows: 1,
+      rejected_rows: 0, created_at: "2026-01-01T00:00:00Z", issues: [],
+    }, 201);
+    return jsonResponse({ detail: "Unexpected endpoint" }, 404);
+  });
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  sessionStorage.clear();
+});
+
+describe("SENSE INTELLIGENCE real-data application", () => {
+  it("starts with an authenticated sign-in screen", () => {
     render(<App />);
-    expect(screen.getByRole("heading", { name: /good morning/i })).toBeInTheDocument();
-    expect(screen.getByText(/illustrative figures are shown/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /welcome back/i })).toBeInTheDocument();
+    expect(screen.getByLabelText(/email address/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
   });
 
-  it("allows switching the resource chart", () => {
+  it("loads the real-data empty state after authentication", async () => {
+    mockApi();
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: /water consumption/i }));
-    expect(screen.getByRole("heading", { name: /water usage/i })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "operator@example.com" } });
+    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "test-password" } });
+    fireEvent.click(screen.getByRole("button", { name: /sign in to workspace/i }));
+
+    expect(await screen.findByText(/no operational records yet/i)).toBeInTheDocument();
+    expect(screen.getByText(/test manufacturing/i)).toBeInTheDocument();
+    expect(sessionStorage.getItem("sense-intelligence-session")).toContain("test-access-token");
   });
 
-  it("allows changing the chart time range", () => {
+  it("uploads a selected operational CSV and displays the server result", async () => {
+    mockApi();
     render(<App />);
-    fireEvent.click(screen.getByRole("button", { name: "30D" }));
-    expect(screen.getByRole("button", { name: "30D" })).toHaveClass("selected");
+    fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "operator@example.com" } });
+    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "test-password" } });
+    fireEvent.click(screen.getByRole("button", { name: /sign in to workspace/i }));
+    await screen.findByText(/no operational records yet/i);
+
+    fireEvent.click(screen.getByRole("button", { name: /import data/i }));
+    const file = new File(["organization_id,facility_id,resource_type,timestamp,consumption_value,unit,source_record_id"], "meter.csv", { type: "text/csv" });
+    fireEvent.change(screen.getByLabelText(/choose operational data file/i), { target: { files: [file] } });
+    fireEvent.click(screen.getByRole("button", { name: /import operational data/i }));
+
+    await waitFor(() => expect(screen.getByText(/import processed: accepted/i)).toBeInTheDocument());
+    expect(screen.getByText(/1 accepted/i)).toBeInTheDocument();
   });
 });
