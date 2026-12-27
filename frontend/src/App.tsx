@@ -85,10 +85,11 @@ function WorkspaceApp({ session, onLogout }: { session: AuthSession; onLogout: (
     records: point.record_count,
   })), [trend]);
   const todayLabel = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const resourceCards = (Object.keys(resourceMeta) as Resource[]).flatMap(key => {
+  const resourceCards: { resource: Resource; item: ResourceSummary | null }[] = [];
+  (Object.keys(resourceMeta) as Resource[]).forEach(key => {
     const entries = getResourceSummary(summary?.resources ?? [], key);
-    if (entries.length === 0) return [{ resource: key, item: null }];
-    return entries.map(item => ({ resource: key, item }));
+    if (entries.length === 0) resourceCards.push({ resource: key, item: null });
+    else entries.forEach(item => resourceCards.push({ resource: key, item }));
   });
 
   return (
