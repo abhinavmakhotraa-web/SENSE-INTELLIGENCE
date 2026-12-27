@@ -85,6 +85,6 @@ describe("SENSE INTELLIGENCE real-data application", () => {
     fireEvent.click(screen.getByRole("button", { name: /import operational data/i }));
 
     await waitFor(() => expect(screen.getByText(/import processed: accepted/i)).toBeInTheDocument());
-    expect(screen.getByText(/1 accepted/i)).toBeInTheDocument();
+    expect(document.querySelector(".result-stats")?.textContent).toContain("1 accepted");
   });
 });
