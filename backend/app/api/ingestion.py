@@ -1,3 +1,5 @@
+from datetime import date, datetime, time, timedelta, timezone
+
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -44,6 +46,8 @@ def list_consumption_records(
     membership: OrganizationMembership = Depends(get_current_membership),
     facility_id: str | None = Query(default=None, max_length=100),
     resource_type: str | None = Query(default=None, pattern="^(electricity|water|fuel)$"),
+    start_date: date | None = None,
+    end_date: date | None = None,
     limit: int = Query(default=100, ge=1, le=1000),
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
@@ -53,6 +57,14 @@ def list_consumption_records(
         statement = statement.where(ConsumptionRecord.facility_id == facility_id)
     if resource_type:
         statement = statement.where(ConsumptionRecord.resource_type == resource_type)
+    if start_date and end_date and start_date > end_date:
+        raise HTTPException(status_code=422, detail="start_date must be on or before end_date.")
+    if start_date and end_date and (end_date - start_date).days > 366:
+        raise HTTPException(status_code=422, detail="Date range cannot exceed 367 calendar days.")
+    if start_date:
+        statement = statement.where(ConsumptionRecord.timestamp >= datetime.combine(start_date, time.min, tzinfo=timezone.utc))
+    if end_date:
+        statement = statement.where(ConsumptionRecord.timestamp < datetime.combine(end_date + timedelta(days=1), time.min, tzinfo=timezone.utc))
     statement = statement.order_by(ConsumptionRecord.timestamp.desc()).offset(offset).limit(limit)
     return list(db.scalars(statement).all())
 
