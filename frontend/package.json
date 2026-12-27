@@ -11,13 +11,10 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "framer-motion": "12.9.2",
     "lucide-react": "0.468.0",
     "react": "19.0.0",
     "react-dom": "19.0.0",
-    "recharts": "2.15.1",
-    "motion-dom": "12.9.2",
-    "motion-utils": "12.9.2"
+    "recharts": "2.15.1"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "6.6.3",
