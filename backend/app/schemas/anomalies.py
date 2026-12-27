@@ -1,8 +1,9 @@
 from datetime import datetime
 from typing import Literal
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 class AnomalyFindingRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     id: str
     record_id: str
     facility_id: str
@@ -17,6 +18,7 @@ class AnomalyFindingRead(BaseModel):
     explanation: str
 
 class AnomalyRunRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     id: str
     organization_id: str
     analysis_type: str
