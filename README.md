@@ -17,7 +17,7 @@ SENSE INTELLIGENCE helps industrial teams understand, anticipate, and reduce ele
 
 1. Resource consumption intelligence for electricity, water, and fuel.
 2. Department and facility-level analysis.
-3. ML-based anomaly detection with severity and evidence.
+3. ML-based anomaly detection with severity and evidence, using persisted Isolation Forest analysis runs.
 4. Resource demand forecasting with configurable horizons.
 5. Constraint-aware optimization and estimated savings scenarios.
 6. Explanations, audit history, and exportable reports.
