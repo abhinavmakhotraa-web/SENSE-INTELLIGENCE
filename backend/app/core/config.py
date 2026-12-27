@@ -11,7 +11,6 @@ class Settings(BaseSettings):
     jwt_secret_key: str = "development-only-change-this-secret-before-deployment-2026"
     jwt_issuer: str = "sense-intelligence"
     access_token_expire_minutes: int = 30
-    allow_public_registration: bool = True
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
