@@ -1,0 +1,76 @@
+export type Organization = { id: string; name: string; role: string };
+export type AuthSession = {
+  access_token: string;
+  token_type: "bearer";
+  expires_in: number;
+  user_id: string;
+  full_name: string;
+  email: string;
+  organizations: Organization[];
+};
+export type ResourceSummary = {
+  resource_type: "electricity" | "water" | "fuel";
+  unit: string;
+  total_consumption: number;
+  record_count: number;
+};
+export type DashboardSummary = {
+  record_count: number;
+  facility_count: number;
+  latest_record_at: string | null;
+  resources: ResourceSummary[];
+  data_status: "ready" | "empty";
+};
+export type TrendPoint = { day: string; total_consumption: number; record_count: number };
+export type ConsumptionTrend = {
+  resource_type: "electricity" | "water" | "fuel";
+  unit: string;
+  start_date: string;
+  end_date: string;
+  points: TrendPoint[];
+};
+export type ImportResult = {
+  id: string;
+  organization_id: string;
+  original_filename: string;
+  data_source: string;
+  status: string;
+  total_rows: number;
+  accepted_rows: number;
+  rejected_rows: number;
+  created_at: string;
+  issues: { row_number: number; field: string; message: string }[];
+};
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api/v1").replace(/\/$/, "");
+
+async function request<T>(path: string, options: RequestInit = {}, token?: string, organizationId?: string): Promise<T> {
+  const headers = new Headers(options.headers);
+  if (options.body && !(options.body instanceof FormData)) headers.set("Content-Type", "application/json");
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  if (organizationId) headers.set("X-Organization-ID", organizationId);
+  const response = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    const detail = body?.detail;
+    const message = typeof detail === "string" ? detail : Array.isArray(detail) ? detail.map((item: { msg?: string }) => item.msg).join("; ") : "The request could not be completed.";
+    throw new Error(message);
+  }
+  return body as T;
+}
+
+export const api = {
+  register: (payload: { full_name: string; email: string; password: string; organization_name: string }) =>
+    request<AuthSession>("/auth/register", { method: "POST", body: JSON.stringify(payload) }),
+  login: (payload: { email: string; password: string }) =>
+    request<AuthSession>("/auth/login", { method: "POST", body: JSON.stringify(payload) }),
+  summary: (token: string, organizationId: string) =>
+    request<DashboardSummary>("/analytics/summary", {}, token, organizationId),
+  trend: (token: string, organizationId: string, resource: string, startDate: string, endDate: string) =>
+    request<ConsumptionTrend>(`/analytics/trend?resource_type=${resource}&start_date=${startDate}&end_date=${endDate}`, {}, token, organizationId),
+  importFile: (token: string, organizationId: string, file: File) => {
+    const form = new FormData();
+    form.append("file", file);
+    return request<ImportResult>("/imports/consumption", { method: "POST", body: form }, token, organizationId);
+  },
+};
