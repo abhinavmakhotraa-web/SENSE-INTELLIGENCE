@@ -71,7 +71,7 @@ Authentication endpoints: `POST /api/v1/auth/register`, `POST /api/v1/auth/login
 
 Consumption import: `POST /api/v1/imports/consumption` (multipart field: `file`). Consumption read: `GET /api/v1/imports/consumption` (optional `facility_id`, `resource_type`, `limit`, `offset`). Import and read requests require an access token in `Authorization: Bearer <token>` and the selected organization ID in `X-Organization-ID`.
 
-Registration creates a workspace owner. Roles are enforced for data import (owner, admin, analyst); all authenticated organization members can read that organization's records. The backend checks membership on every organization-scoped request. Production registration remains a deployment decision: configure email verification, login/register rate limits, password reset, monitoring, and a secure secret before opening registration to the public. Production startup rejects the development JWT secret and SQLite database.
+Registration creates a workspace owner in development. Roles are enforced for data import (owner, admin, analyst); all authenticated organization members can read that organization's records. The backend checks membership on every organization-scoped request. Public registration and unverified sign-in are blocked in production until email verification, abuse/rate controls, password reset, and monitoring are implemented. Production startup rejects the development JWT secret and SQLite database.
 
 ### Frontend
 
