@@ -42,6 +42,9 @@ SENSE INTELLIGENCE stores normalized operational observations. Import files must
 
 ## API
 
+Anomaly analysis (owner/admin/analyst role): `POST /api/v1/analytics/anomalies/run?resource_type=electricity&contamination=0.03`. The run is persisted and can be retrieved with `GET /api/v1/analytics/anomalies/{run_id}`. Each facility/resource/unit group requires at least 30 measured observations. Runs are limited to 50,000 records and simulated data is excluded. The result includes Isolation Forest scores, robust deviation scores, severity, and a non-causal explanation.
+
+
 `POST /api/v1/imports/consumption`
 
 Headers: `Authorization: Bearer <access_token>`, `X-Organization-ID: <organization_uuid>`
