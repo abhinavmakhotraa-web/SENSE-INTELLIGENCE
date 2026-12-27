@@ -185,3 +185,35 @@ def test_invalid_row_does_not_reserve_a_source_identifier(client):
     assert response.status_code == 201
     assert response.json()["accepted_rows"] == 1
     assert response.json()["rejected_rows"] == 1
+
+
+def test_consumption_records_support_date_filtered_pagination(client):
+    account = register(client)
+    organization_id = account["organizations"][0]["id"]
+    rows = [
+        valid_row(organization_id, timestamp="2026-04-01T10:00:00Z", source_record_id="meter-apr-01"),
+        valid_row(organization_id, timestamp="2026-04-02T10:00:00Z", source_record_id="meter-apr-02"),
+        valid_row(organization_id, timestamp="2026-04-03T10:00:00Z", source_record_id="meter-apr-03"),
+    ]
+    imported = client.post(
+        "/api/v1/imports/consumption",
+        headers=auth_headers(account),
+        files={"file": ("usage.csv", make_csv(rows), "text/csv")},
+    )
+    assert imported.status_code == 201
+    response = client.get(
+        "/api/v1/imports/consumption?start_date=2026-04-02&end_date=2026-04-03&limit=1&offset=0",
+        headers=auth_headers(account),
+    )
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["source_record_id"] == "meter-apr-03"
+
+
+def test_consumption_export_rejects_invalid_date_range(client):
+    account = register(client)
+    response = client.get(
+        "/api/v1/imports/consumption?start_date=2026-04-03&end_date=2026-04-01",
+        headers=auth_headers(account),
+    )
+    assert response.status_code == 422
