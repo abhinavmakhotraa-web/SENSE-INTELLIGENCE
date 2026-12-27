@@ -1,6 +1,8 @@
-import { ChangeEvent, useState } from "react";
+import { useState } from "react";
+import type { ChangeEvent } from "react";
 import { AlertCircle, CheckCircle2, FileSpreadsheet, FileUp, RefreshCw } from "lucide-react";
-import { api, AuthSession, ImportResult } from "../lib/api";
+import { api } from "../lib/api";
+import type { AuthSession, ImportResult } from "../lib/api";
 
 type Props = { session: AuthSession };
 
