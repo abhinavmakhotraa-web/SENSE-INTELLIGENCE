@@ -37,6 +37,17 @@ function mockApi(importResponse?: unknown) {
     if (url.endsWith("/auth/login")) return jsonResponse(authResponse);
     if (url.endsWith("/analytics/summary")) return jsonResponse(emptySummary);
     if (url.includes("/analytics/trend")) return jsonResponse(emptyTrend);
+    if (url.includes("/analytics/anomalies/run")) return jsonResponse({
+      id: "run-1", organization_id: organizationId, analysis_type: "anomaly_detection",
+      model_name: "IsolationForest", model_version: "1.6.1", status: "completed",
+      parameters: {}, total_records: 80, groups_evaluated: 1, anomalies_found: 1,
+      created_at: "2026-01-01T00:00:00Z", findings: [{
+        id: "finding-1", record_id: "record-1", facility_id: "plant-a",
+        resource_type: "electricity", unit: "kwh", observed_at: "2026-01-01T00:00:00Z",
+        observed_value: 250, rolling_median: 10, anomaly_score: 0.4,
+        robust_z_score: 10, severity: "high", explanation: "Unusual consumption pattern; not proof of cause."
+      }]
+    });
     if (url.endsWith("/imports/consumption")) return jsonResponse(importResponse ?? {
       id: "batch-1", organization_id: organizationId, original_filename: "meter.csv",
       data_source: "uploaded", status: "accepted", total_rows: 1, accepted_rows: 1,
@@ -87,4 +98,17 @@ describe("SENSE INTELLIGENCE real-data application", () => {
     await waitFor(() => expect(screen.getByText(/import processed: accepted/i)).toBeInTheDocument());
     expect(document.querySelector(".result-stats")?.textContent).toContain("1 accepted");
   });
+});
+
+
+it("runs anomaly detection using the authenticated workspace API", async () => {
+  mockApi();
+  render(<App />);
+  fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "operator@example.com" } });
+  fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "test-password" } });
+  fireEvent.click(screen.getByRole("button", { name: /sign in to workspace/i }));
+  await screen.findByText(/no operational records yet/i);
+  fireEvent.click(screen.getByRole("button", { name: /run anomaly analysis/i }));
+  expect(await screen.findByText(/analysis completed/i)).toBeInTheDocument();
+  expect(screen.getByText(/plant-a · electricity/i)).toBeInTheDocument();
 });
