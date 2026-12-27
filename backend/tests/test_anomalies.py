@@ -105,4 +105,4 @@ def test_anomaly_analysis_cannot_be_read_across_organizations(client):
             "X-Organization-ID": second["organizations"][0]["id"],
         },
     )
-    assert response.status_code == 404
+    assert response.status_code == 403
