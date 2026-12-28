@@ -75,7 +75,7 @@ describe("SENSE INTELLIGENCE real-data application", () => {
     render(<App />);
     fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "operator@example.com" } });
     fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "test-password" } });
-    fireEvent.click(screen.getByRole("button", { name: /sign in to workspace/i }));
+    fireEvent.click(screen.getByRole("button", { name: /log in to workspace/i }));
 
     expect(await screen.findByText(/no operational records yet/i)).toBeInTheDocument();
     expect(screen.getByText(/test manufacturing/i)).toBeInTheDocument();
@@ -87,7 +87,7 @@ describe("SENSE INTELLIGENCE real-data application", () => {
     render(<App />);
     fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "operator@example.com" } });
     fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "test-password" } });
-    fireEvent.click(screen.getByRole("button", { name: /sign in to workspace/i }));
+    fireEvent.click(screen.getByRole("button", { name: /log in to workspace/i }));
     await screen.findByText(/no operational records yet/i);
 
     fireEvent.click(screen.getByRole("button", { name: /import data/i }));
@@ -106,7 +106,7 @@ it("runs anomaly detection using the authenticated workspace API", async () => {
   render(<App />);
   fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "operator@example.com" } });
   fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "test-password" } });
-  fireEvent.click(screen.getByRole("button", { name: /sign in to workspace/i }));
+  fireEvent.click(screen.getByRole("button", { name: /log in to workspace/i }));
   await screen.findByText(/no operational records yet/i);
   fireEvent.click(screen.getByRole("button", { name: /run anomaly analysis/i }));
   expect(await screen.findByText(/analysis completed/i)).toBeInTheDocument();
@@ -119,10 +119,10 @@ it("shows account and workspace settings from the authenticated session", async 
   render(<App />);
   fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "operator@example.com" } });
   fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "test-password" } });
-  fireEvent.click(screen.getByRole("button", { name: /sign in to workspace/i }));
+  fireEvent.click(screen.getByRole("button", { name: /log in to workspace/i }));
   await screen.findByText(/no operational records yet/i);
   fireEvent.click(screen.getByRole("button", { name: /settings/i }));
-  expect(await screen.findByRole("heading", { name: /account and workspace information/i })).toBeInTheDocument();
+  expect(await screen.findByRole("heading", { name: /account and workspace settings/i })).toBeInTheDocument();
   expect(screen.getAllByText("Test Operator").length).toBeGreaterThanOrEqual(2);
   expect(screen.getAllByText("Test Manufacturing").length).toBeGreaterThanOrEqual(2);
   expect(screen.getByText(organizationId)).toBeInTheDocument();
