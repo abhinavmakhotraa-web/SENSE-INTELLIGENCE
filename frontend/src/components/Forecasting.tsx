@@ -34,6 +34,7 @@ export default function Forecasting({ session }: Props) {
         session.access_token, organizationId, facilityId.trim(), resource, horizon,
       );
       setRun(result);
+      window.dispatchEvent(new CustomEvent("sense-motion-event", { detail: { type: "forecast" } }));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Forecast could not be generated.");
     } finally {
