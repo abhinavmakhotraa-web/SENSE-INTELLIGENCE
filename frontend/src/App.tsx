@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  Activity, ArrowRight, ArrowUpRight, ChevronDown, CircleHelp, Command,
-  Droplets, Factory, Fuel, Gauge, LayoutDashboard, Leaf, Menu,
+  Activity, ArrowRight, ArrowUpRight, CircleHelp, Command,
+  Droplets, Fuel, Gauge, LayoutDashboard, Leaf,
   MoreHorizontal, Settings2, ShieldAlert, SlidersHorizontal, Sparkles, TrendingUp,
   UploadCloud, Waves, Zap
 } from "lucide-react";
@@ -54,7 +54,6 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
   const [activeNav, setActiveNav] = useState("Overview");
   const [resource, setResource] = useState<Resource>("electricity");
   const [range, setRange] = useState<Range>("7D");
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState("");
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
@@ -179,42 +178,21 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
         <span className="water-drop drop-five" /><span className="water-drop drop-six" />
         <span className="event-flash" />
       </div>
-      <aside className={"sidebar glass-panel " + (sidebarOpen ? "sidebar-open" : "")}>
-        <div className="brand-lockup">
-          <div className="brand-mark"><Activity size={19} strokeWidth={2.3} /></div>
-          <div><span className="brand-name">SENSE</span><span className="brand-sub">INTELLIGENCE</span></div>
-          <button className="icon-button sidebar-close" aria-label="Close navigation" onClick={() => setSidebarOpen(false)}>×</button>
+      <header className="spatial-header">
+        <div className="spatial-brand">
+          <span className="spatial-brand-mark"><Activity size={18}/></span>
+          <span className="spatial-brand-copy"><strong>SENSE</strong><small>INTELLIGENCE / RESOURCE SYSTEM</small></span>
         </div>
-        <div className="workspace-switcher">
-          <div className="workspace-icon"><Factory size={17} /></div>
-          <div className="workspace-copy"><strong>{organization.name}</strong><span>{organization.role} workspace</span></div>
-          <ChevronDown size={15} className="muted-icon" />
+        <div className="spatial-header-center"><span className="spatial-live-pulse"/>{organization.name}<i/> {organization.role.toUpperCase()} NODE</div>
+        <div className="spatial-header-actions">
+          <span className="spatial-connection"><i/>{summaryError ? "CONNECTION ATTENTION" : loadingSummary ? "SYNCING" : "SYSTEM CONNECTED"}</span>
+          <button className="spatial-command" onClick={() => { setCommandOpen(true); setCommandQuery(""); }} aria-label="Open command palette"><Command size={15}/><span>COMMAND</span><kbd>CTRL K</kbd></button>
+          <button className="spatial-user" aria-label="Account settings" onClick={() => setActiveNav("Settings")}>{session.full_name.slice(0,1).toUpperCase()}</button>
         </div>
-        <div className="nav-caption">WORKSPACE</div>
-        <nav className="primary-nav" aria-label="Main navigation">
-          {navigation.map(item => {
-            const Icon = item.icon;
-            return <button key={item.label} title={item.label} aria-label={item.label} className={"nav-item " + (activeNav === item.label ? "active" : "")} onClick={() => { setActiveNav(item.label); setSidebarOpen(false); }}>
-              <Icon size={17} strokeWidth={1.8} /><span>{item.label}</span>
-            </button>;
-          })}
-        </nav>
-        <div className="nav-caption tools-caption">MANAGEMENT</div>
-        <button title="Data management" aria-label="Data management" className={"nav-item " + (activeNav === "Data management" ? "active" : "")} onClick={() => setActiveNav("Data management")}><UploadCloud size={17} /><span>Data management</span></button>
-        <button title="Settings" aria-label="Settings" className={"nav-item " + (activeNav === "Settings" ? "active" : "")} onClick={() => setActiveNav("Settings")}><Settings2 size={17} /><span>Settings</span></button>
-        <div className="sidebar-bottom">
-          <div className="insight-mini"><div className="insight-orb"><Sparkles size={16} /></div><strong>Intelligence, in motion.</strong><p>Turn resource signals into smarter operations.</p><button onClick={() => setActiveNav("Optimization")}>Explore insights <ArrowUpRight size={13} /></button></div>
-          <div className="profile-row"><div className="avatar">{session.full_name.slice(0, 1).toUpperCase()}</div><div className="profile-copy"><strong>{session.full_name}</strong><span>{session.email}</span></div></div>
-        </div>
-      </aside>
-
-      <main className="main-area">
-        <header className="topbar">
-          <div className="topbar-left"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setSidebarOpen(true)}><Menu size={19} /></button><div className="breadcrumb">Workspace <span>/</span> <strong>{activeNav}</strong></div></div>
-          <div className="topbar-actions"><button className="command-trigger" onClick={() => { setCommandOpen(true); setCommandQuery(""); }} aria-label="Open command palette"><Command size={14}/><span>COMMAND</span><kbd>CTRL K</kbd></button><div className="system-status"><span className={"status-dot " + (summaryError ? "status-error" : "")} />{summaryError ? "API connection issue" : loadingSummary ? "Connecting to workspace" : "Live data connection"}</div><div className="top-avatar">{session.full_name.slice(0, 1).toUpperCase()}</div></div>
-        </header>
-
+      </header>
+      <main className="main-area spatial-main">
         <div className="content-wrap page-transition" key={activeNav}>
+
           {activeNav === "Settings" ? <Settings session={session} onReturnToWelcome={onLogout} onSwitchAccount={onSwitchAccount} /> : activeNav === "Data management" ? <DataManagement session={session} /> : activeNav === "Forecasting" ? <Forecasting session={session} /> : activeNav === "Resource analytics" ? <ResourceAnalytics session={session} /> : activeNav === "Anomaly detection" ? <AnomalyDetection session={session} /> : activeNav === "Optimization" ? <Optimization session={session} /> : activeNav === "Reports" ? <Reports session={session} /> : activeNav === "Overview" ? <>
             <section className="welcome-row reveal reveal-1">
               <div><div className="eyebrow"><span className="eyebrow-line" /> INDUSTRIAL RESOURCE INTELLIGENCE</div><h1>Welcome, <span>{session.full_name.split(" ")[0]}.</span></h1><p className="welcome-subtitle">Your operational picture, built from your organization's data.</p></div>
@@ -321,14 +299,23 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
           <footer className="footer"><span>© {new Date().getFullYear()} SENSE INTELLIGENCE</span><span><Waves size={13} /> Clarity for every resource.</span><button><CircleHelp size={13} /> Help centre</button></footer>
         </div>
       </main>
-      {sidebarOpen && <button className="mobile-scrim" aria-label="Close navigation overlay" onClick={() => setSidebarOpen(false)} />}
+      <nav className="spatial-dock" aria-label="SENSE workspace navigation">
+        <span className="spatial-dock-label">NAVIGATE</span>
+        {[...navigation, { label: "Data management", icon: UploadCloud }, { label: "Settings", icon: Settings2 }].map(item => {
+          const Icon = item.icon;
+          return <button key={item.label} title={item.label} aria-label={item.label} className={"spatial-dock-item " + (activeNav === item.label ? "active" : "")} onClick={() => setActiveNav(item.label)}>
+            <Icon size={17} strokeWidth={1.7}/><span>{item.label}</span>
+          </button>;
+        })}
+        <span className="spatial-dock-profile" title={session.email}>{session.full_name.slice(0,1).toUpperCase()}</span>
+      </nav>
       {commandOpen && <div className="command-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setCommandOpen(false); }}>
         <section className="command-palette" role="dialog" aria-modal="true" aria-label="SENSE command palette">
           <div className="command-palette-head"><Command size={17}/><input autoFocus value={commandQuery} onChange={event => setCommandQuery(event.target.value)} placeholder="Search modules and actions..." aria-label="Search commands"/><kbd>ESC</kbd></div>
           <div className="command-palette-label">NAVIGATE WORKSPACE</div>
           {["Overview","Resource analytics","Anomaly detection","Forecasting","Optimization","Reports","Data management","Settings"].filter(label => label.toLowerCase().includes(commandQuery.trim().toLowerCase())).map((label,index) => {
             const Icon = label === "Overview" ? LayoutDashboard : label === "Resource analytics" ? Activity : label === "Anomaly detection" ? ShieldAlert : label === "Forecasting" ? TrendingUp : label === "Optimization" ? SlidersHorizontal : label === "Reports" ? Command : label === "Data management" ? UploadCloud : Settings2;
-            return <button className="command-result" key={label} onClick={() => { setActiveNav(label); setCommandOpen(false); setSidebarOpen(false); }}><Icon size={16}/><span>{label}</span><kbd>{index+1}</kbd><ArrowUpRight size={13}/></button>;
+            return <button className="command-result" key={label} onClick={() => { setActiveNav(label); setCommandOpen(false); }}><Icon size={16}/><span>{label}</span><kbd>{index+1}</kbd><ArrowUpRight size={13}/></button>;
           })}
           {["Overview","Resource analytics","Anomaly detection","Forecasting","Optimization","Reports","Data management","Settings"].filter(label => label.toLowerCase().includes(commandQuery.trim().toLowerCase())).length === 0 && <p className="command-empty">No matching workspace commands.</p>}
           <div className="command-palette-foot"><span>TYPE TO FILTER</span><span>TAB TO FOCUS · CLICK TO OPEN</span><span>ESC TO CLOSE</span></div>
