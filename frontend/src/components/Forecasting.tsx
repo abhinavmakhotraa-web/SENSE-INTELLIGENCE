@@ -78,12 +78,12 @@ export default function Forecasting({ session }: Props) {
           <div className="chart-legend"><span className="legend-mark" /> Predicted consumption <span className="legend-unit">· {run.unit}</span></div>
           <div className="chart-wrap">
             <ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
-              <defs><linearGradient id="forecastGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#a78bfa" stopOpacity={0.3} /><stop offset="95%" stopColor="#a78bfa" stopOpacity={0} /></linearGradient></defs>
-              <CartesianGrid stroke="rgba(157,181,211,0.09)" vertical={false} />
-              <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#73849d", fontSize: 11 }} dy={12} />
-              <YAxis axisLine={false} tickLine={false} tick={{ fill: "#73849d", fontSize: 11 }} />
-              <Tooltip contentStyle={{ background: "#111d30", border: "1px solid rgba(155,190,220,.18)", borderRadius: 12, color: "#eaf5ff" }} formatter={(value) => [amount(Number(value)), run.unit]} />
-              <Area type="monotone" dataKey="predicted" name="Forecast" stroke="#a78bfa" strokeWidth={2.5} fill="url(#forecastGradient)" />
+              <defs><linearGradient id="forecastGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#f3a15d" stopOpacity={0.3} /><stop offset="95%" stopColor="#f3a15d" stopOpacity={0} /></linearGradient></defs>
+              <CartesianGrid stroke="rgba(239,177,132,0.12)" vertical={false} />
+              <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#b39a87", fontSize: 11 }} dy={12} />
+              <YAxis axisLine={false} tickLine={false} tick={{ fill: "#b39a87", fontSize: 11 }} />
+              <Tooltip contentStyle={{ background: "#211914", border: "1px solid rgba(239,177,132,.2)", borderRadius: 12, color: "#fff0e3" }} formatter={(value) => [amount(Number(value)), run.unit]} />
+              <Area type="monotone" dataKey="predicted" name="Forecast" stroke="#f3a15d" strokeWidth={2.5} fill="url(#forecastGradient)" />
             </AreaChart></ResponsiveContainer>
           </div>
           <div className="chart-foot"><span><i className="tiny-dot" /> Forecast values, not measurements</span><span>Saved analysis · {new Date(run.created_at).toLocaleString()}</span></div>
