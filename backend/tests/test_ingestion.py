@@ -67,13 +67,62 @@ def auth_headers(account: dict, organization_id: str | None = None) -> dict:
     }
 
 
-def test_registration_is_disabled_in_production(client, monkeypatch):
+def test_production_registration_requires_one_time_email_verification(client, monkeypatch):
+    from urllib.parse import parse_qs, urlparse
+
     monkeypatch.setattr(settings, "environment", "production")
-    response = client.post("/api/v1/auth/register", json={
-        "full_name": "Production User", "email": "prod@example.com",
-        "password": "A-Strong-Test-Password-2026", "organization_name": "Production Workspace",
+    delivered = {}
+    monkeypatch.setattr(
+        "app.api.auth.send_verification_email",
+        lambda recipient, verification_url: delivered.update(recipient=recipient, url=verification_url),
+    )
+    payload = {
+        "full_name": "Production User",
+        "email": "prod@example.com",
+        "password": "A-Strong-Test-Password-2026",
+        "organization_name": "Production Workspace",
+    }
+    registered = client.post("/api/v1/auth/register", json=payload)
+    assert registered.status_code == 201, registered.text
+    assert registered.json()["email"] == "prod@example.com"
+    assert "access_token" not in registered.json()
+    assert delivered["recipient"] == "prod@example.com"
+
+    blocked_login = client.post("/api/v1/auth/login", json={
+        "email": payload["email"], "password": payload["password"],
     })
-    assert response.status_code == 403
+    assert blocked_login.status_code == 401
+
+    token = parse_qs(urlparse(delivered["url"]).query)["token"][0]
+    verified = client.post("/api/v1/auth/verify-email", json={"token": token})
+    assert verified.status_code == 200
+    assert "verified" in verified.json()["message"].lower()
+
+    login = client.post("/api/v1/auth/login", json={
+        "email": payload["email"], "password": payload["password"],
+    })
+    assert login.status_code == 200
+    replay = client.post("/api/v1/auth/verify-email", json={"token": token})
+    assert replay.status_code == 400
+
+
+def test_production_registration_can_resend_verification(client, monkeypatch):
+    monkeypatch.setattr(settings, "environment", "production")
+    monkeypatch.setattr(
+        "app.api.auth.send_verification_email",
+        lambda recipient, verification_url: None,
+    )
+    payload = {
+        "full_name": "Pending User",
+        "email": "pending@example.com",
+        "password": "A-Strong-Test-Password-2026",
+        "organization_name": "Pending Workspace",
+    }
+    registered = client.post("/api/v1/auth/register", json=payload)
+    assert registered.status_code == 201
+    resent = client.post("/api/v1/auth/resend-verification", json={"email": payload["email"]})
+    assert resent.status_code == 200
+    assert "if an unverified account exists" in resent.json()["message"].lower()
 
 
 def test_registration_and_login_issue_authenticated_tokens(client):
