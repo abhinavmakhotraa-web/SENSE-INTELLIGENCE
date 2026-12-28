@@ -187,7 +187,7 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
         <div className="spatial-header-actions">
           <span className="spatial-connection"><i/>{summaryError ? "CONNECTION ATTENTION" : loadingSummary ? "SYNCING" : "SYSTEM CONNECTED"}</span>
           <button className="spatial-command" onClick={() => { setCommandOpen(true); setCommandQuery(""); }} aria-label="Open command palette"><Command size={15}/><span>COMMAND</span><kbd>CTRL K</kbd></button>
-          <button className="spatial-user" aria-label="Account settings" onClick={() => setActiveNav("Settings")}>{session.full_name.slice(0,1).toUpperCase()}</button>
+          <button className="spatial-user" aria-label="Open profile" onClick={() => setActiveNav("Settings")}>{session.full_name.slice(0,1).toUpperCase()}</button>
         </div>
       </header>
       <main className="main-area spatial-main">
