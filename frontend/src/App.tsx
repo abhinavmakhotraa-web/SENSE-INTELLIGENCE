@@ -126,6 +126,7 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
     try {
       const result = await api.runAnomaly(session.access_token, organization.id, resource);
       setAnomalyRun(result);
+      window.dispatchEvent(new CustomEvent("sense-motion-event", { detail: { type: "anomaly" } }));
     } catch (error) {
       setAnomalyError(error instanceof Error ? error.message : "Anomaly analysis could not be completed.");
     } finally {
