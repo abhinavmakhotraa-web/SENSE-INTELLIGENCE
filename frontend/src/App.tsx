@@ -123,6 +123,14 @@ function WorkspaceApp({ session, onLogout }: { session: AuthSession; onLogout: (
   return (
     <div className="app-shell">
       <div className="ambient ambient-one" /><div className="ambient ambient-two" />
+      <div className="motion-atmosphere" aria-hidden="true">
+        <span className="motion-pane pane-one"><i /><i /><i /></span>
+        <span className="motion-pane pane-two"><i /><i /><i /></span>
+        <span className="motion-pane pane-three"><i /><i /><i /></span>
+        <span className="water-drop drop-one" /><span className="water-drop drop-two" />
+        <span className="water-drop drop-three" /><span className="water-drop drop-four" />
+        <span className="water-drop drop-five" /><span className="water-drop drop-six" />
+      </div>
       <aside className={"sidebar glass-panel " + (sidebarOpen ? "sidebar-open" : "")}>
         <div className="brand-lockup">
           <div className="brand-mark"><Activity size={19} strokeWidth={2.3} /></div>
