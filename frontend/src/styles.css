@@ -383,3 +383,73 @@ select option,.forecast-fields option{background:#17191d!important;color:#f5f6f8
 .glass-panel:where(.metric-card,.chart-card,.anomaly-card,.upload-panel,.data-guidance,.data-intro,.bottom-card,.account-management):active{transform:perspective(1100px) scale(.992)}
 .glass-panel:active:after{content:none}
 .glass-panel:where(.metric-card,.chart-card,.anomaly-card,.upload-panel,.data-guidance,.data-intro,.bottom-card,.account-management):active:after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.2),rgba(255,255,255,.055) 22%,transparent 58%);animation:liquid-glass-ripple .82s cubic-bezier(.12,.72,.25,1) both}
+
+
+/* SENSE motion pass: correct atmosphere stacking and make ambient motion legible. */
+.entry-atmosphere,
+.auth-scene {
+  z-index: 0;
+}
+.entry-grain { z-index: 0; }
+.entry-header,
+.entry-center,
+.entry-footer,
+.auth-topline,
+.auth-layout,
+.auth-footer { position: relative; z-index: 2; }
+.entry-atmosphere,
+.auth-scene { isolation: isolate; }
+.entry-pane,
+.auth-scene-pane { opacity: .62; }
+.entry-orbit,
+.auth-scene-orbit { border-color: rgba(255,255,255,.12); }
+.motion-atmosphere { z-index: 0; }
+.neural-field { opacity: .68; }
+.motion-radar { opacity: .48; }
+.motion-orbital { opacity: .46; }
+.motion-waveform { opacity: .22; }
+.motion-pane { opacity: .46; }
+.event-flash { pointer-events: none; }
+.spatial-orbit { animation: spatial-orbit-turn 34s linear infinite; }
+.spatial-orbit.orbit-b { animation-direction: reverse; animation-duration: 46s; }
+@keyframes spatial-orbit-turn { to { transform: rotate(360deg); } }
+.spatial-core { animation: spatial-core-float 7s ease-in-out infinite; }
+@keyframes spatial-core-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-9px) } }
+.metric-card { animation: metric-arrive .72s cubic-bezier(.2,.8,.2,1) both; }
+.metric-card:nth-child(2) { animation-delay: .08s; }
+.metric-card:nth-child(3) { animation-delay: .16s; }
+@keyframes metric-arrive { from { opacity: 0; transform: translateY(18px) scale(.985) } to { opacity: 1; transform: translateY(0) scale(1) } }
+.chart-wrap { position: relative; }
+.chart-card .chart-legend .legend-mark { animation: legend-beacon 2.8s ease-in-out infinite; }
+@keyframes legend-beacon { 0%,100% { box-shadow: 0 0 5px rgba(255,255,255,.25) } 50% { box-shadow: 0 0 15px rgba(255,255,255,.9) } }
+.system-status .status-dot,
+.spatial-pulse,
+.snapshot-dot { animation: status-beacon 2.2s ease-in-out infinite; }
+@keyframes status-beacon { 0%,100% { opacity:.55; box-shadow:0 0 4px rgba(255,255,255,.25) } 50% { opacity:1; box-shadow:0 0 13px rgba(255,255,255,.8) } }
+.nav-item,
+.metric-card,
+.primary-button,
+.entry-primary,
+.entry-secondary,
+.auth-submit,
+.text-link { -webkit-tap-highlight-color: transparent; }
+.nav-item:focus-visible,
+.metric-card:focus-visible,
+.primary-button:focus-visible,
+.entry-primary:focus-visible,
+.entry-secondary:focus-visible,
+.auth-submit:focus-visible { outline:2px solid rgba(255,255,255,.8); outline-offset:4px; }
+@media (max-width: 760px) {
+  .neural-field { opacity: .46; }
+  .motion-radar { opacity: .28; }
+  .motion-waveform { opacity: .16; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spatial-orbit,
+  .spatial-core,
+  .metric-card,
+  .chart-card .chart-legend .legend-mark,
+  .system-status .status-dot,
+  .spatial-pulse,
+  .snapshot-dot { animation: none !important; }
+}
