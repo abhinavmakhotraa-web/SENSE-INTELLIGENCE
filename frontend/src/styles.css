@@ -229,3 +229,10 @@ select option,.forecast-fields option{background:#17191d!important;color:#f5f6f8
 @media(max-width:760px){.entry-screen{padding:20px 18px}.entry-header-note{font-size:7px;letter-spacing:1px}.entry-pane{opacity:.23}.entry-pane-a{left:-10%;top:18%}.entry-pane-b{right:-13%;top:20%}.entry-pane-c{left:-13%;bottom:12%}.entry-pane-d{right:-15%;bottom:13%}.entry-pane-e{display:none}.entry-center-orb{width:112px;height:112px}.entry-center h1{font-size:clamp(52px,15vw,78px)}.entry-description br{display:none}.entry-description{max-width:330px}.entry-trust{gap:9px;font-size:6px;letter-spacing:.8px}.entry-footer{font-size:7px;letter-spacing:1px}}
 @media(max-width:420px){.entry-header-note{display:none}.entry-actions{width:100%;max-width:330px}.entry-actions button{min-width:0;flex:1}.entry-trust{flex-wrap:wrap;justify-content:center;max-width:300px;line-height:1.8}}
 @media(prefers-reduced-motion:reduce){.entry-screen *{animation:none!important;transition:none!important}.entry-drop{display:none}}
+
+
+/* Clear route back to the animated public welcome screen. */
+.welcome-return-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:0 13px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(255,255,255,.055);color:rgba(255,255,255,.88);font:inherit;font-size:12px;font-weight:600;letter-spacing:.01em;cursor:pointer;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.welcome-return-button:hover{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.36);transform:translateY(-1px)}
+.welcome-return-button:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:3px}
+@media(max-width:620px){.welcome-return-button{width:36px;padding:0}.welcome-return-button span{display:none}}
