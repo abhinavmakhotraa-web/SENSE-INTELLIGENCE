@@ -690,3 +690,19 @@ body{
   .observatory-stage:after,.radar-sweep,.radar-signal,.observatory-panel,.command-overlay{animation:none!important}
   .observatory-panel{transform:none!important}
 }
+
+
+/* Responsive command-rail behaviour and visible observatory grid layer. */
+.observatory-stage:before{z-index:0}
+.observatory-heading,.observatory-bottomline{z-index:5}
+@media(max-width:900px){
+  .sidebar{transform:translateX(-115%);width:76px}
+  .sidebar.sidebar-open{transform:translateX(0)}
+  .main-area{margin-left:0}
+  .mobile-menu{display:grid}
+  .mobile-scrim{display:block}
+}
+@media(max-width:760px){
+  .main-area{margin-left:0}
+  .mobile-menu{display:grid}
+}
