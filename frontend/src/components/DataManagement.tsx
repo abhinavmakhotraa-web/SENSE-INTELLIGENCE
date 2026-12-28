@@ -28,6 +28,7 @@ export default function DataManagement({ session }: Props) {
       const imported = await api.importFile(session.access_token, organizationId, file);
       setResult(imported);
       window.dispatchEvent(new Event("sense-data-imported"));
+      window.dispatchEvent(new CustomEvent("sense-motion-event", { detail: { type: "import" } }));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "The file could not be imported.");
     } finally {
