@@ -165,6 +165,39 @@ function WorkspaceApp({ session, onLogout }: { session: AuthSession; onLogout: (
               <div className="welcome-actions"><div className="date-pill"><span className="date-dot" /> {todayLabel}</div><button className="primary-button" onClick={() => setActiveNav("Data management")}><UploadCloud size={16} /> Import data</button></div>
             </section>
 
+            <section className="spatial-overview reveal reveal-2" aria-label="Industrial operations visual overview">
+              <div className="spatial-copy">
+                <span className="spatial-kicker">SENSE INTELLIGENCE · CONTROL CENTER</span>
+                <h2>See the signals.<br/><em>Shape what’s next.</em></h2>
+                <p>A unified view of electricity, water and fuel performance across your facilities.</p>
+                <div className="spatial-live"><span className="spatial-pulse"/>{loadingSummary ? "Syncing workspace" : summaryError ? "Connection needs attention" : "Workspace connection active"}</div>
+              </div>
+              <div className="spatial-visual" aria-hidden="true">
+                <div className="spatial-orbit orbit-a"/><div className="spatial-orbit orbit-b"/>
+                <div className="spatial-core">
+                  <svg viewBox="0 0 300 250" role="presentation">
+                    <defs><linearGradient id="plantGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#b8fff0" stopOpacity=".95"/><stop offset="1" stopColor="#4b9fc3" stopOpacity=".55"/></linearGradient><linearGradient id="plantSide" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4b9ab2"/><stop offset="1" stopColor="#203e68"/></linearGradient></defs>
+                    <path d="M45 181 148 123 258 181 153 239Z" fill="#4bb8b1" opacity=".16" stroke="#78e5d5" strokeOpacity=".45"/>
+                    <path d="M78 166V91l55-31 56 31v75l-55 31Z" fill="url(#plantSide)" stroke="#9ceee2" strokeOpacity=".8" strokeWidth="1.5"/>
+                    <path d="m133 60 56 31-56 32-55-32Z" fill="#8ee7dc" fillOpacity=".32" stroke="#b5fff0" strokeOpacity=".8"/>
+                    <path d="M133 123v74l56-31V91Z" fill="#244b70" stroke="#8de4d7" strokeOpacity=".65"/>
+                    <path d="M96 104h21v20H96zm35 0h21v20h-21zm-35 31h21v20H96zm35 0h21v20h-21z" fill="#a9f4e5" opacity=".72"/>
+                    <path d="M164 92V49l15-9v61M174 40l8-8 8 8" fill="none" stroke="#9beee1" strokeWidth="5" strokeLinecap="round"/>
+                    <path d="M189 145h27v42l-27 15" fill="none" stroke="#8ce5d7" strokeWidth="3" opacity=".85"/>
+                    <path d="M66 183 47 194l22 13 20-12m98 24 22 13 28-16-21-12" fill="none" stroke="#7ddfd2" strokeWidth="2" opacity=".8"/>
+                    <circle cx="133" cy="91" r="5" fill="#d4fff5"/><circle cx="189" cy="112" r="4" fill="#d4fff5"/>
+                  </svg>
+                </div>
+                <span className="orbit-tag tag-energy"><i/> ENERGY</span><span className="orbit-tag tag-water"><i/> WATER</span><span className="orbit-tag tag-fuel"><i/> FUEL</span>
+              </div>
+              <div className="spatial-stats">
+                <div className="spatial-stat-head"><span>WORKSPACE SNAPSHOT</span><span className="snapshot-dot"/></div>
+                <div className="spatial-stat"><span className="spatial-stat-icon energy">↗</span><div><small>Facilities monitored</small><strong>{summary?.facility_count ?? "—"}</strong></div></div>
+                <div className="spatial-stat"><span className="spatial-stat-icon water">◌</span><div><small>Observations stored</small><strong>{summary?.record_count?.toLocaleString() ?? "—"}</strong></div></div>
+                <div className="spatial-stat"><span className="spatial-stat-icon fuel">⌁</span><div><small>Resource categories</small><strong>{summary?.resources?.length ?? "—"} <small className="spatial-stat-unit">tracked</small></strong></div></div>
+                <p className="spatial-footnote">Values reflect persisted workspace records.</p>
+              </div>
+            </section>
             <div className={"notice-strip reveal reveal-2 " + (summary?.data_status === "ready" ? "notice-ready" : "")}>
               <div className="notice-icon"><Sparkles size={15} /></div>
               <p>{summaryError ? <><strong>Workspace data unavailable</strong> · {summaryError}</> : loadingSummary ? <><strong>Loading operational data</strong> · Connecting to the secured workspace API.</> : summary?.data_status === "empty" ? <><strong>No operational records yet</strong> · Import measured CSV or Excel data to populate the dashboard.</> : <><strong>Live operational data</strong> · Metrics below are calculated from persisted uploaded or user-entered records.</>}</p>
