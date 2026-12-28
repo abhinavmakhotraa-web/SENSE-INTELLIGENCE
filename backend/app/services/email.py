@@ -1,6 +1,6 @@
-import httpx
+import logging\n\nimport httpx
 
-from app.core.config import settings
+from app.core.config import settings\n\nlogger = logging.getLogger(__name__)
 
 
 class EmailDeliveryError(RuntimeError):
