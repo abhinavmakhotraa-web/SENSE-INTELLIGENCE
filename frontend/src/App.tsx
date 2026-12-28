@@ -64,6 +64,7 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
   const [trendError, setTrendError] = useState("");
   const [loadingSummary, setLoadingSummary] = useState(true);
   const [loadingTrend, setLoadingTrend] = useState(false);
+  const [motionEvent, setMotionEvent] = useState("idle");
 
   useEffect(() => {
     const handleExpiredSession = () => onLogout();
@@ -80,6 +81,21 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
       .finally(() => { if (active) setLoadingSummary(false); });
     return () => { active = false; };
   }, [session, organization.id]);
+
+  useEffect(() => {
+    let clearTimer: number | undefined;
+    const handleMotionEvent = (event: Event) => {
+      const detail = (event as CustomEvent<{ type?: string }>).detail;
+      setMotionEvent(detail?.type || "activity");
+      if (clearTimer) window.clearTimeout(clearTimer);
+      clearTimer = window.setTimeout(() => setMotionEvent("idle"), 1900);
+    };
+    window.addEventListener("sense-motion-event", handleMotionEvent);
+    return () => {
+      window.removeEventListener("sense-motion-event", handleMotionEvent);
+      if (clearTimer) window.clearTimeout(clearTimer);
+    };
+  }, []);
 
   useEffect(() => {
     const refreshAfterImport = () => {
@@ -133,13 +149,18 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
   return (
     <div className="app-shell">
       <div className="ambient ambient-one" /><div className="ambient ambient-two" />
-      <div className="motion-atmosphere" aria-hidden="true">
+      <div className="motion-atmosphere" data-event={motionEvent} aria-hidden="true">
+        <div className="neural-field">{Array.from({ length: 28 }, (_, index) => <i key={index} className="neural-particle" />)}</div>
+        <div className="motion-radar"><i /><i /><i /><span /></div>
+        <div className="motion-orbital"><i /><i /><i /><span /></div>
+        <div className="motion-waveform"><svg viewBox="0 0 1200 180" preserveAspectRatio="none"><path d="M0 92 C90 92 90 42 180 92 S270 142 360 92 450 42 540 92 630 142 720 92 810 42 900 92 990 142 1080 92 1140 72 1200 92" /><path d="M0 112 C120 112 120 82 240 112 S360 142 480 112 600 82 720 112 840 142 960 112 1080 82 1200 112" /></svg></div>
         <span className="motion-pane pane-one"><i /><i /><i /></span>
         <span className="motion-pane pane-two"><i /><i /><i /></span>
         <span className="motion-pane pane-three"><i /><i /><i /></span>
         <span className="water-drop drop-one" /><span className="water-drop drop-two" />
         <span className="water-drop drop-three" /><span className="water-drop drop-four" />
         <span className="water-drop drop-five" /><span className="water-drop drop-six" />
+        <span className="event-flash" />
       </div>
       <aside className={"sidebar glass-panel " + (sidebarOpen ? "sidebar-open" : "")}>
         <div className="brand-lockup">
