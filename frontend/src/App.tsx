@@ -181,7 +181,7 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
       <header className="spatial-header">
         <div className="spatial-brand">
           <span className="spatial-brand-mark"><Activity size={18}/></span>
-          <span className="spatial-brand-copy"><strong>SENSE</strong><small>{organization.name}</small><small>INTELLIGENCE / RESOURCE SYSTEM</small></span>
+          <span className="spatial-brand-copy"><strong>SENSE</strong><small>INTELLIGENCE / RESOURCE SYSTEM</small></span>
         </div>
         <div className="spatial-header-center"><span className="spatial-live-pulse"/>{organization.name}<i/> {organization.role.toUpperCase()} NODE</div>
         <div className="spatial-header-actions">
