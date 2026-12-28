@@ -4,10 +4,10 @@ import { Activity, ArrowRight, Factory, LockKeyhole, Mail, UserRound } from "luc
 import { api } from "../lib/api";
 import type { AuthSession } from "../lib/api";
 
-type Props = { onAuthenticated: (session: AuthSession) => void };
+type Props = { onAuthenticated: (session: AuthSession) => void; initialMode?: "login" | "register"; onBack?: () => void };
 
-export default function AuthScreen({ onAuthenticated }: Props) {
-  const [mode, setMode] = useState<"login" | "register">("login");
+export default function AuthScreen({ onAuthenticated, initialMode = "login", onBack }: Props) {
+  const [mode, setMode] = useState<"login" | "register">(initialMode);
   const [fullName, setFullName] = useState("");
   const [organizationName, setOrganizationName] = useState("");
   const [email, setEmail] = useState("");
@@ -41,6 +41,7 @@ export default function AuthScreen({ onAuthenticated }: Props) {
     <main className="auth-shell">
       <div className="ambient ambient-one" /><div className="ambient ambient-two" />
       <section className="auth-card glass-panel">
+        {onBack && <button type="button" className="auth-back" onClick={onBack}>← Back to introduction</button>}
         <div className="auth-brand"><span className="brand-mark"><Activity size={20} /></span><span><strong>SENSE</strong><small>INTELLIGENCE</small></span></div>
         <div className="auth-eyebrow">INDUSTRIAL RESOURCE INTELLIGENCE</div>
         <h1>{mode === "login" ? "Welcome back." : "Create your workspace."}</h1>
