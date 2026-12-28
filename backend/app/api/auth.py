@@ -3,7 +3,7 @@ import hashlib
 import secrets
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -65,7 +65,8 @@ def deliver_verification(user: User, raw_token: str) -> None:
 def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     if settings.environment.lower() == "production" and not settings.public_registration_enabled:
         raise HTTPException(status_code=403, detail="Public registration is temporarily disabled while account abuse protections are completed.")
-    enforce_auth_rate_limit(db, scope="register", identifier=payload.email, limit=3, window_seconds=3600)\n    if db.scalar(select(User.id).where(User.email == payload.email)):
+    enforce_auth_rate_limit(db, scope="register", identifier=payload.email, limit=3, window_seconds=3600)
+    if db.scalar(select(User.id).where(User.email == payload.email)):
         raise HTTPException(status_code=409, detail="An account with this email already exists.")
 
     organization = Organization(name=payload.organization_name)
@@ -126,6 +127,7 @@ def verify_email(payload: VerifyEmailRequest, db: Session = Depends(get_db)) -> 
 
 @router.post("/resend-verification", response_model=VerificationResult)
 def resend_verification(payload: ResendVerificationRequest, db: Session = Depends(get_db)) -> VerificationResult:
+    enforce_auth_rate_limit(db, scope="resend", identifier=payload.email, limit=3, window_seconds=3600)
     generic = VerificationResult(message="If an unverified account exists for that address, a verification email will be sent.")
     user = db.scalar(select(User).where(User.email == payload.email))
     if user is None or user.email_verified_at is not None or settings.environment.lower() != "production":
@@ -143,6 +145,8 @@ def resend_verification(payload: ResendVerificationRequest, db: Session = Depend
 
 @router.post("/login", response_model=AuthResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> AuthResponse:
+    normalized_email = payload.email.strip().lower()
+    enforce_auth_rate_limit(db, scope="login", identifier=normalized_email, limit=10, window_seconds=900)
     user = db.scalar(select(User).where(User.email == normalized_email))
     if user is None or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Email or password is incorrect.")
