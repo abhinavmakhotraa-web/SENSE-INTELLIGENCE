@@ -141,10 +141,12 @@ def resend_verification(payload: ResendVerificationRequest, db: Session = Depend
 @router.post("/login", response_model=AuthResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> AuthResponse:
     user = db.scalar(select(User).where(User.email == payload.email.strip().lower()))
-    if user is None or not user.is_active or not verify_password(payload.password, user.password_hash):
+    if user is None or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Email or password is incorrect.")
     if settings.environment.lower() == "production" and user.email_verified_at is None:
         raise HTTPException(status_code=403, detail="Verify your email address before signing in.")
+    if not user.is_active:
+        raise HTTPException(status_code=401, detail="Email or password is incorrect.")
     return build_auth_response(user, db)
 
 
