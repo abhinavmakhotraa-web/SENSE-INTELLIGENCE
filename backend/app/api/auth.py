@@ -3,7 +3,7 @@ import hashlib
 import secrets
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -24,6 +24,7 @@ from app.schemas.auth import (
     VerifyEmailRequest,
 )
 from app.services.email import EmailDeliveryError, send_verification_email
+from app.services.rate_limit import enforce_auth_rate_limit
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
 
@@ -64,7 +65,7 @@ def deliver_verification(user: User, raw_token: str) -> None:
 def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     if settings.environment.lower() == "production" and not settings.public_registration_enabled:
         raise HTTPException(status_code=403, detail="Public registration is temporarily disabled while account abuse protections are completed.")
-    if db.scalar(select(User.id).where(User.email == payload.email)):
+    enforce_auth_rate_limit(db, scope="register", identifier=payload.email, limit=3, window_seconds=3600)\n    if db.scalar(select(User.id).where(User.email == payload.email)):
         raise HTTPException(status_code=409, detail="An account with this email already exists.")
 
     organization = Organization(name=payload.organization_name)
@@ -142,7 +143,7 @@ def resend_verification(payload: ResendVerificationRequest, db: Session = Depend
 
 @router.post("/login", response_model=AuthResponse)
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> AuthResponse:
-    user = db.scalar(select(User).where(User.email == payload.email.strip().lower()))
+    user = db.scalar(select(User).where(User.email == normalized_email))
     if user is None or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Email or password is incorrect.")
     if settings.environment.lower() == "production" and user.email_verified_at is None:
