@@ -331,7 +331,7 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
             return <button className="command-result" key={label} onClick={() => { setActiveNav(label); setCommandOpen(false); setSidebarOpen(false); }}><Icon size={16}/><span>{label}</span><kbd>{index+1}</kbd><ArrowUpRight size={13}/></button>;
           })}
           {["Overview","Resource analytics","Anomaly detection","Forecasting","Optimization","Reports","Data management","Settings"].filter(label => label.toLowerCase().includes(commandQuery.trim().toLowerCase())).length === 0 && <p className="command-empty">No matching workspace commands.</p>}
-          <div className="command-palette-foot"><span>↑ ↓ TO EXPLORE</span><span>ENTER TO OPEN</span><span>ESC TO CLOSE</span></div>
+          <div className="command-palette-foot"><span>TYPE TO FILTER</span><span>TAB TO FOCUS · CLICK TO OPEN</span><span>ESC TO CLOSE</span></div>
         </section>
       </div>}
     </div>
