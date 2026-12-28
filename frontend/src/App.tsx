@@ -163,7 +163,7 @@ function WorkspaceApp({ session, onLogout }: { session: AuthSession; onLogout: (
       <main className="main-area">
         <header className="topbar">
           <div className="topbar-left"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setSidebarOpen(true)}><Menu size={19} /></button><div className="breadcrumb">Workspace <span>/</span> <strong>{activeNav}</strong></div></div>
-          <div className="topbar-actions"><div className="system-status"><span className={"status-dot " + (summaryError ? "status-error" : "")} />{summaryError ? "API connection issue" : loadingSummary ? "Connecting to workspace" : "Live data connection"}</div><div className="top-avatar">{session.full_name.slice(0, 1).toUpperCase()}</div></div>
+          <div className="topbar-actions"><button type="button" className="welcome-return-button" onClick={onLogout} title="Sign out and return to the welcome page"><LogOut size={15} /><span>Back to welcome</span></button><div className="system-status"><span className={"status-dot " + (summaryError ? "status-error" : "")} />{summaryError ? "API connection issue" : loadingSummary ? "Connecting to workspace" : "Live data connection"}</div><div className="top-avatar">{session.full_name.slice(0, 1).toUpperCase()}</div></div>
         </header>
 
         <div className="content-wrap">
