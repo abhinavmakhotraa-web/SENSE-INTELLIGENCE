@@ -376,3 +376,10 @@ select option,.forecast-fields option{background:#17191d!important;color:#f5f6f8
 .glass-panel:active:after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.2),rgba(255,255,255,.055) 22%,transparent 58%);animation:liquid-glass-ripple .82s cubic-bezier(.12,.72,.25,1) both}
 @keyframes liquid-glass-ripple{0%{opacity:.85;transform:scale(.15)}70%{opacity:.32}100%{opacity:0;transform:scale(1.45)}}
 @media(prefers-reduced-motion:reduce){.entry-atmosphere:before,.entry-atmosphere:after,.auth-scene:before,.auth-scene:after{animation:none!important}.glass-panel:active:after{display:none!important}}
+
+/* Keep depth interactions on content surfaces; fixed navigation remains stationary. */
+.glass-panel:hover,.glass-panel:active{transform:none}
+.glass-panel:where(.metric-card,.chart-card,.anomaly-card,.upload-panel,.data-guidance,.data-intro,.bottom-card,.account-management):hover{transform:perspective(1100px) translateY(-2px) rotateX(.65deg) rotateY(-.45deg)}
+.glass-panel:where(.metric-card,.chart-card,.anomaly-card,.upload-panel,.data-guidance,.data-intro,.bottom-card,.account-management):active{transform:perspective(1100px) scale(.992)}
+.glass-panel:active:after{content:none}
+.glass-panel:where(.metric-card,.chart-card,.anomaly-card,.upload-panel,.data-guidance,.data-intro,.bottom-card,.account-management):active:after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.2),rgba(255,255,255,.055) 22%,transparent 58%);animation:liquid-glass-ripple .82s cubic-bezier(.12,.72,.25,1) both}
