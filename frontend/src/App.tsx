@@ -181,13 +181,13 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
       <header className="spatial-header">
         <div className="spatial-brand">
           <span className="spatial-brand-mark"><Activity size={18}/></span>
-          <span className="spatial-brand-copy"><strong>SENSE</strong><small>INTELLIGENCE / RESOURCE SYSTEM</small></span>
+          <span className="spatial-brand-copy"><strong>SENSE</strong><small>{organization.name}</small><small>INTELLIGENCE / RESOURCE SYSTEM</small></span>
         </div>
         <div className="spatial-header-center"><span className="spatial-live-pulse"/>{organization.name}<i/> {organization.role.toUpperCase()} NODE</div>
         <div className="spatial-header-actions">
           <span className="spatial-connection"><i/>{summaryError ? "CONNECTION ATTENTION" : loadingSummary ? "SYNCING" : "SYSTEM CONNECTED"}</span>
           <button className="spatial-command" onClick={() => { setCommandOpen(true); setCommandQuery(""); }} aria-label="Open command palette"><Command size={15}/><span>COMMAND</span><kbd>CTRL K</kbd></button>
-          <button className="spatial-user" aria-label="Open profile" onClick={() => setActiveNav("Settings")}>{session.full_name.slice(0,1).toUpperCase()}</button>
+          <span className="spatial-user-name">{session.full_name}</span><button className="spatial-user" aria-label="Open profile" onClick={() => setActiveNav("Settings")}>{session.full_name.slice(0,1).toUpperCase()}</button>
         </div>
       </header>
       <main className="main-area spatial-main">
