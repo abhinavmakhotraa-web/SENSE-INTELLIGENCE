@@ -17,12 +17,8 @@ function format(value: number) {
 export default function ResourceAnalytics({ session }: Props) {
   const organizationId = session.organizations[0]?.id;
   const [resource, setResource] = useState<Resource>("electricity");
-  const [endDate, setEndDate] = useState(dateString(new Date()));
-  const [startDate, setStartDate] = useState(() => {
-    const start = new Date();
-    start.setUTCDate(start.getUTCDate() - 29);
-    return dateString(start);
-  });
+  const [endDate, setEndDate] = useState("");
+  const [startDate, setStartDate] = useState("");
   const [trend, setTrend] = useState<ConsumptionTrend | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -42,7 +38,27 @@ export default function ResourceAnalytics({ session }: Props) {
     }
   }
 
-  useEffect(() => { void load(); }, [resource, startDate, endDate, session.access_token, organizationId]);
+  useEffect(() => {
+    let active = true;
+    api.summary(session.access_token, organizationId!)
+      .then(summary => {
+        if (!active) return;
+        const anchor = summary.latest_record_at ? new Date(summary.latest_record_at) : new Date();
+        const end = dateString(anchor);
+        const start = new Date(anchor);
+        start.setUTCDate(start.getUTCDate() - 29);
+        setEndDate(end);
+        setStartDate(dateString(start));
+      })
+      .catch(reason => {
+        if (active) setError(reason instanceof Error ? reason.message : "Workspace dates could not be loaded.");
+      });
+    return () => { active = false; };
+  }, [session.access_token, organizationId]);
+
+  useEffect(() => {
+    if (startDate && endDate) void load();
+  }, [resource, startDate, endDate, session.access_token, organizationId]);
 
   const chartData = trend?.points.map(point => ({
     day: new Date(point.day + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }),
