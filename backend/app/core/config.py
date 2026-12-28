@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     resend_api_key: str = ""
     email_from: str = "onboarding@resend.dev"
     frontend_url: str = "http://localhost:5173"
-    public_registration_enabled: bool = False
+    public_registration_enabled: bool = True
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     @model_validator(mode="after")
