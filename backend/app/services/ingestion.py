@@ -16,7 +16,7 @@ REQUIRED_COLUMNS = {
     "organization_id", "facility_id", "resource_type", "timestamp",
     "consumption_value", "unit", "source_record_id",
 }
-OPTIONAL_COLUMNS = {"department", "production_volume", "production_unit"}
+OPTIONAL_COLUMNS = {"department", "production_volume", "production_unit", "data_source"}
 ALLOWED_RESOURCES = {"electricity", "water", "fuel"}
 ALLOWED_UNITS = {
     "electricity": {"kwh", "mwh"},
@@ -126,6 +126,9 @@ def import_consumption_file(
                 raise ValueError("production_volume must be a finite, non-negative number.")
             department = _clean_text(row.get("department"))
             production_unit = _clean_text(row.get("production_unit"))
+            data_source = (_clean_text(row.get("data_source")) or "uploaded").lower()
+            if data_source not in {"uploaded", "user_entered", "simulated"}:
+                raise ValueError("data_source must be uploaded, user_entered, or simulated.")
             if department and len(department) > 120:
                 raise ValueError("department cannot exceed 120 characters.")
             if production_unit and len(production_unit) > 30:
@@ -151,7 +154,7 @@ def import_consumption_file(
                 production_volume=production,
                 production_unit=production_unit,
                 source_record_id=source_record_id,
-                data_source="uploaded",
+                data_source=data_source,
             ))
         except (TypeError, ValueError, OverflowError) as exc:
             issues.append(RowIssue(row_number=row_number, field="row", message=str(exc)))
