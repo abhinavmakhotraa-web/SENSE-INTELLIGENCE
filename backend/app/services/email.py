@@ -1,6 +1,10 @@
-import logging\n\nimport httpx
+import logging
 
-from app.core.config import settings\n\nlogger = logging.getLogger(__name__)
+import httpx
+
+from app.core.config import settings
+
+logger = logging.getLogger(__name__)
 
 
 class EmailDeliveryError(RuntimeError):
@@ -40,5 +44,18 @@ def send_verification_email(*, recipient: str, verification_url: str) -> None:
             timeout=15.0,
         )
         response.raise_for_status()
+        provider_result = response.json() if response.content else {}
+        message_id = provider_result.get("id") if isinstance(provider_result, dict) else None
+        logger.info(
+            "Resend accepted verification email request; message_id=%s",
+            message_id or "not-returned",
+        )
+    except httpx.HTTPStatusError as exc:
+        logger.error(
+            "Resend rejected verification email request; status_code=%s",
+            exc.response.status_code,
+        )
+        raise EmailDeliveryError("The email provider rejected the verification email request.") from exc
     except httpx.HTTPError as exc:
-        raise EmailDeliveryError("The email provider could not deliver the verification email.") from exc
+        logger.error("Resend request failed; error_type=%s", type(exc).__name__)
+        raise EmailDeliveryError("The email provider could not accept the verification email request.") from exc
