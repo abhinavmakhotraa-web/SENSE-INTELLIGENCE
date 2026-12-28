@@ -45,6 +45,7 @@ export default function Optimization({ session }: Props) {
         currency_code: unitCost.trim() ? currency : null,
       });
       setScenario(result);
+      window.dispatchEvent(new CustomEvent("sense-motion-event", { detail: { type: "optimization" } }));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Scenario could not be calculated.");
     } finally {
