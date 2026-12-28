@@ -364,3 +364,15 @@ select option,.forecast-fields option{background:#17191d!important;color:#f5f6f8
 .metric-card,.chart-card,.anomaly-card,.upload-panel,.data-guidance,.data-intro,.bottom-card{position:relative;overflow:hidden}
 @media(max-width:760px){.motion-radar{width:76vw;right:-40%;top:22%;opacity:.22}.motion-orbital{left:-12%;bottom:-230px}.motion-waveform{left:2%;right:2%;bottom:2%;height:75px}.motion-pane{opacity:.2}}
 @media(prefers-reduced-motion:reduce){.motion-atmosphere *,.motion-atmosphere:before,.glass-panel,.glass-panel:before,.content-wrap.page-transition,.nav-item.active{animation:none!important;transition:none!important;transform:none!important;filter:none!important}.neural-field,.motion-radar,.motion-orbital,.motion-waveform,.motion-pane,.water-drop,.event-flash{display:none!important}.glass-panel:hover,.glass-panel:active{transform:none!important}}
+
+
+/* Carry the same intelligence atmosphere through welcome and authentication screens. */
+.entry-atmosphere:before,.auth-scene:before{content:"";position:absolute;inset:-18%;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 72px,rgba(255,255,255,.045) 73px,transparent 74px 112px);opacity:.55;animation:entry-field-turn 68s linear infinite}
+.entry-atmosphere:after,.auth-scene:after{content:"";position:absolute;left:8%;right:8%;bottom:8%;height:26%;background:radial-gradient(ellipse at 50% 100%,rgba(255,255,255,.12),transparent 65%);mask-image:linear-gradient(transparent,#000);opacity:.55;animation:entry-field-breathe 12s ease-in-out infinite alternate}
+@keyframes entry-field-turn{to{transform:rotate(360deg) scale(1.08)}}@keyframes entry-field-breathe{to{transform:translateY(-16px) scaleX(1.08);opacity:.25}}
+.entry-pane,.auth-scene-pane{transform-style:preserve-3d;backface-visibility:hidden}
+.entry-pane:hover,.auth-scene-pane:hover{filter:brightness(1.25)}
+.entry-light,.auth-scene-glow{will-change:transform,opacity}
+.glass-panel:active:after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.2),rgba(255,255,255,.055) 22%,transparent 58%);animation:liquid-glass-ripple .82s cubic-bezier(.12,.72,.25,1) both}
+@keyframes liquid-glass-ripple{0%{opacity:.85;transform:scale(.15)}70%{opacity:.32}100%{opacity:0;transform:scale(1.45)}}
+@media(prefers-reduced-motion:reduce){.entry-atmosphere:before,.entry-atmosphere:after,.auth-scene:before,.auth-scene:after{animation:none!important}.glass-panel:active:after{display:none!important}}
