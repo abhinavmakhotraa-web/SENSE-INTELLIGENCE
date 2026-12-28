@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   Activity, ArrowRight, ArrowUpRight, ChevronDown, CircleHelp, Command,
-  Droplets, Factory, Fuel, Gauge, LayoutDashboard, Leaf, LogOut, Menu,
+  Droplets, Factory, Fuel, Gauge, LayoutDashboard, Leaf, Menu,
   MoreHorizontal, Settings2, ShieldAlert, SlidersHorizontal, Sparkles, TrendingUp,
   UploadCloud, Waves, Zap
 } from "lucide-react";
@@ -49,7 +49,7 @@ function getResourceSummary(items: ResourceSummary[], resource: Resource) {
   return items.filter(item => item.resource_type === resource);
 }
 
-function WorkspaceApp({ session, onLogout }: { session: AuthSession; onLogout: () => void }) {
+function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSession; onLogout: () => void; onSwitchAccount: () => void }) {
   const organization = session.organizations[0];
   const [activeNav, setActiveNav] = useState("Overview");
   const [resource, setResource] = useState<Resource>("electricity");
@@ -80,6 +80,16 @@ function WorkspaceApp({ session, onLogout }: { session: AuthSession; onLogout: (
       .finally(() => { if (active) setLoadingSummary(false); });
     return () => { active = false; };
   }, [session, organization.id]);
+
+  useEffect(() => {
+    const refreshAfterImport = () => {
+      api.summary(session.access_token, organization.id)
+        .then(data => { setSummary(data); setSummaryError(""); })
+        .catch(error => setSummaryError(error instanceof Error ? error.message : "Could not refresh workspace data."));
+    };
+    window.addEventListener("sense-data-imported", refreshAfterImport);
+    return () => window.removeEventListener("sense-data-imported", refreshAfterImport);
+  }, [session.access_token, organization.id]);
 
   useEffect(() => {
     if (!summary) return;
@@ -156,18 +166,18 @@ function WorkspaceApp({ session, onLogout }: { session: AuthSession; onLogout: (
         <button className={"nav-item " + (activeNav === "Settings" ? "active" : "")} onClick={() => setActiveNav("Settings")}><Settings2 size={17} /><span>Settings</span></button>
         <div className="sidebar-bottom">
           <div className="insight-mini"><div className="insight-orb"><Sparkles size={16} /></div><strong>Intelligence, in motion.</strong><p>Turn resource signals into smarter operations.</p><button onClick={() => setActiveNav("Optimization")}>Explore insights <ArrowUpRight size={13} /></button></div>
-          <div className="profile-row"><div className="avatar">{session.full_name.slice(0, 1).toUpperCase()}</div><div className="profile-copy"><strong>{session.full_name}</strong><span>{session.email}</span></div><button className="icon-button logout-button" aria-label="Sign out" onClick={onLogout}><LogOut size={16} /></button></div>
+          <div className="profile-row"><div className="avatar">{session.full_name.slice(0, 1).toUpperCase()}</div><div className="profile-copy"><strong>{session.full_name}</strong><span>{session.email}</span></div></div>
         </div>
       </aside>
 
       <main className="main-area">
         <header className="topbar">
           <div className="topbar-left"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setSidebarOpen(true)}><Menu size={19} /></button><div className="breadcrumb">Workspace <span>/</span> <strong>{activeNav}</strong></div></div>
-          <div className="topbar-actions"><button type="button" className="welcome-return-button" onClick={onLogout} title="Sign out and return to the welcome page"><LogOut size={15} /><span>Back to welcome</span></button><div className="system-status"><span className={"status-dot " + (summaryError ? "status-error" : "")} />{summaryError ? "API connection issue" : loadingSummary ? "Connecting to workspace" : "Live data connection"}</div><div className="top-avatar">{session.full_name.slice(0, 1).toUpperCase()}</div></div>
+          <div className="topbar-actions"><div className="system-status"><span className={"status-dot " + (summaryError ? "status-error" : "")} />{summaryError ? "API connection issue" : loadingSummary ? "Connecting to workspace" : "Live data connection"}</div><div className="top-avatar">{session.full_name.slice(0, 1).toUpperCase()}</div></div>
         </header>
 
-        <div className="content-wrap">
-          {activeNav === "Settings" ? <Settings session={session} /> : activeNav === "Data management" ? <DataManagement session={session} /> : activeNav === "Forecasting" ? <Forecasting session={session} /> : activeNav === "Resource analytics" ? <ResourceAnalytics session={session} /> : activeNav === "Anomaly detection" ? <AnomalyDetection session={session} /> : activeNav === "Optimization" ? <Optimization session={session} /> : activeNav === "Reports" ? <Reports session={session} /> : activeNav === "Overview" ? <>
+        <div className="content-wrap page-transition" key={activeNav}>
+          {activeNav === "Settings" ? <Settings session={session} onReturnToWelcome={onLogout} onSwitchAccount={onSwitchAccount} /> : activeNav === "Data management" ? <DataManagement session={session} /> : activeNav === "Forecasting" ? <Forecasting session={session} /> : activeNav === "Resource analytics" ? <ResourceAnalytics session={session} /> : activeNav === "Anomaly detection" ? <AnomalyDetection session={session} /> : activeNav === "Optimization" ? <Optimization session={session} /> : activeNav === "Reports" ? <Reports session={session} /> : activeNav === "Overview" ? <>
             <section className="welcome-row reveal reveal-1">
               <div><div className="eyebrow"><span className="eyebrow-line" /> INDUSTRIAL RESOURCE INTELLIGENCE</div><h1>Welcome, <span>{session.full_name.split(" ")[0]}.</span></h1><p className="welcome-subtitle">Your operational picture, built from your organization's data.</p></div>
               <div className="welcome-actions"><div className="date-pill"><span className="date-dot" /> {todayLabel}</div><button className="primary-button" onClick={() => setActiveNav("Data management")}><UploadCloud size={16} /> Import data</button></div>
@@ -332,7 +342,13 @@ function App() {
     setSession(null);
     setShowAuth(false);
   }
-  if (session) return <WorkspaceApp session={session} onLogout={logout} />;
+  function switchAccount() {
+    sessionStorage.removeItem("sense-intelligence-session");
+    setSession(null);
+    setAuthMode("login");
+    setShowAuth(true);
+  }
+  if (session) return <WorkspaceApp session={session} onLogout={logout} onSwitchAccount={switchAccount} />;
   if (!showAuth) return <EntryScreen onLogin={() => { setAuthMode("login"); setShowAuth(true); }} onGetStarted={() => { setAuthMode("register"); setShowAuth(true); }} />;
   return <AuthScreen initialMode={authMode} onBack={() => setShowAuth(false)} onAuthenticated={authenticate} />;
 }
