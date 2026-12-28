@@ -55,6 +55,8 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
   const [resource, setResource] = useState<Resource>("electricity");
   const [range, setRange] = useState<Range>("7D");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [commandQuery, setCommandQuery] = useState("");
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [trend, setTrend] = useState<ConsumptionTrend | null>(null);
   const [anomalyRun, setAnomalyRun] = useState<AnomalyRun | null>(null);
@@ -65,6 +67,19 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
   const [loadingSummary, setLoadingSummary] = useState(true);
   const [loadingTrend, setLoadingTrend] = useState(false);
   const [motionEvent, setMotionEvent] = useState("idle");
+
+  useEffect(() => {
+    const handleCommandKeys = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandOpen(open => !open);
+        setCommandQuery("");
+      }
+      if (event.key === "Escape") setCommandOpen(false);
+    };
+    window.addEventListener("keydown", handleCommandKeys);
+    return () => window.removeEventListener("keydown", handleCommandKeys);
+  }, []);
 
   useEffect(() => {
     const handleExpiredSession = () => onLogout();
@@ -196,7 +211,7 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
       <main className="main-area">
         <header className="topbar">
           <div className="topbar-left"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setSidebarOpen(true)}><Menu size={19} /></button><div className="breadcrumb">Workspace <span>/</span> <strong>{activeNav}</strong></div></div>
-          <div className="topbar-actions"><div className="system-status"><span className={"status-dot " + (summaryError ? "status-error" : "")} />{summaryError ? "API connection issue" : loadingSummary ? "Connecting to workspace" : "Live data connection"}</div><div className="top-avatar">{session.full_name.slice(0, 1).toUpperCase()}</div></div>
+          <div className="topbar-actions"><button className="command-trigger" onClick={() => { setCommandOpen(true); setCommandQuery(""); }} aria-label="Open command palette"><Command size={14}/><span>COMMAND</span><kbd>CTRL K</kbd></button><div className="system-status"><span className={"status-dot " + (summaryError ? "status-error" : "")} />{summaryError ? "API connection issue" : loadingSummary ? "Connecting to workspace" : "Live data connection"}</div><div className="top-avatar">{session.full_name.slice(0, 1).toUpperCase()}</div></div>
         </header>
 
         <div className="content-wrap page-transition" key={activeNav}>
@@ -307,6 +322,18 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
         </div>
       </main>
       {sidebarOpen && <button className="mobile-scrim" aria-label="Close navigation overlay" onClick={() => setSidebarOpen(false)} />}
+      {commandOpen && <div className="command-overlay" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setCommandOpen(false); }}>
+        <section className="command-palette" role="dialog" aria-modal="true" aria-label="SENSE command palette">
+          <div className="command-palette-head"><Command size={17}/><input autoFocus value={commandQuery} onChange={event => setCommandQuery(event.target.value)} placeholder="Search modules and actions..." aria-label="Search commands"/><kbd>ESC</kbd></div>
+          <div className="command-palette-label">NAVIGATE WORKSPACE</div>
+          {["Overview","Resource analytics","Anomaly detection","Forecasting","Optimization","Reports","Data management","Settings"].filter(label => label.toLowerCase().includes(commandQuery.trim().toLowerCase())).map((label,index) => {
+            const Icon = label === "Overview" ? LayoutDashboard : label === "Resource analytics" ? Activity : label === "Anomaly detection" ? ShieldAlert : label === "Forecasting" ? TrendingUp : label === "Optimization" ? SlidersHorizontal : label === "Reports" ? Command : label === "Data management" ? UploadCloud : Settings2;
+            return <button className="command-result" key={label} onClick={() => { setActiveNav(label); setCommandOpen(false); setSidebarOpen(false); }}><Icon size={16}/><span>{label}</span><kbd>{index+1}</kbd><ArrowUpRight size={13}/></button>;
+          })}
+          {["Overview","Resource analytics","Anomaly detection","Forecasting","Optimization","Reports","Data management","Settings"].filter(label => label.toLowerCase().includes(commandQuery.trim().toLowerCase())).length === 0 && <p className="command-empty">No matching workspace commands.</p>}
+          <div className="command-palette-foot"><span>↑ ↓ TO EXPLORE</span><span>ENTER TO OPEN</span><span>ESC TO CLOSE</span></div>
+        </section>
+      </div>}
     </div>
   );
 }
