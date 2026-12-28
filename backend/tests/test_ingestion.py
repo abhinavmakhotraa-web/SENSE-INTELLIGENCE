@@ -91,7 +91,7 @@ def test_production_registration_requires_one_time_email_verification(client, mo
     blocked_login = client.post("/api/v1/auth/login", json={
         "email": payload["email"], "password": payload["password"],
     })
-    assert blocked_login.status_code == 401
+    assert blocked_login.status_code == 403
 
     token = parse_qs(urlparse(delivered["url"]).query)["token"][0]
     verified = client.post("/api/v1/auth/verify-email", json={"token": token})
