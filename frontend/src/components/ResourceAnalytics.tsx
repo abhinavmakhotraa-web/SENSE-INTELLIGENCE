@@ -91,12 +91,12 @@ export default function ResourceAnalytics({ session }: Props) {
         <div className="chart-wrap">
           {busy && !trend ? <div className="chart-empty">Loading persisted records...</div> : chartData.length === 0 ? <div className="chart-empty">{error ? "The selected series could not be loaded." : "No measured observations exist in this date range."}</div> :
             <ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
-              <defs><linearGradient id="analyticsGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#f3a15d" stopOpacity={0.28} /><stop offset="95%" stopColor="#f3a15d" stopOpacity={0} /></linearGradient></defs>
-              <CartesianGrid stroke="rgba(239,177,132,0.12)" vertical={false} />
-              <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#b39a87", fontSize: 11 }} dy={12} />
-              <YAxis axisLine={false} tickLine={false} tick={{ fill: "#b39a87", fontSize: 11 }} />
-              <Tooltip contentStyle={{ background: "#211914", border: "1px solid rgba(239,177,132,.2)", borderRadius: 12, color: "#fff0e3" }} formatter={(value) => [format(Number(value)), trend?.unit ?? ""]} />
-              <Area type="monotone" dataKey="consumption" stroke="#f3a15d" strokeWidth={2.5} fill="url(#analyticsGradient)" />
+              <defs><linearGradient id="analyticsGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#c8ff00" stopOpacity={0.28} /><stop offset="95%" stopColor="#c8ff00" stopOpacity={0} /></linearGradient></defs>
+              <CartesianGrid stroke="rgba(200,255,0,0.14)" vertical={false} />
+              <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#9eb18e", fontSize: 11 }} dy={12} />
+              <YAxis axisLine={false} tickLine={false} tick={{ fill: "#9eb18e", fontSize: 11 }} />
+              <Tooltip contentStyle={{ background: "#101810", border: "1px solid rgba(200,255,0,.22)", borderRadius: 12, color: "#efffe8" }} formatter={(value) => [format(Number(value)), trend?.unit ?? ""]} />
+              <Area type="monotone" dataKey="consumption" stroke="#c8ff00" strokeWidth={2.5} fill="url(#analyticsGradient)" />
             </AreaChart></ResponsiveContainer>}
         </div>
         <div className="chart-foot"><span><i className="tiny-dot" /> Measured records only</span><span>{observations} observations</span></div>
