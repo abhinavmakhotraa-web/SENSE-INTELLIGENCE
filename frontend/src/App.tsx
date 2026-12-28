@@ -146,6 +146,7 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
     if (entries.length === 0) resourceCards.push({ resource: key, item: null });
     else entries.forEach(item => resourceCards.push({ resource: key, item }));
   });
+  const radarResources = (["electricity", "water", "fuel"] as Resource[]).map(key => ({ resource: key, item: resourceCards.find(entry => entry.resource === key)?.item ?? null }));
 
   return (
     <div className="app-shell">
@@ -178,14 +179,14 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
         <nav className="primary-nav" aria-label="Main navigation">
           {navigation.map(item => {
             const Icon = item.icon;
-            return <button key={item.label} className={"nav-item " + (activeNav === item.label ? "active" : "")} onClick={() => { setActiveNav(item.label); setSidebarOpen(false); }}>
+            return <button key={item.label} title={item.label} aria-label={item.label} className={"nav-item " + (activeNav === item.label ? "active" : "")} onClick={() => { setActiveNav(item.label); setSidebarOpen(false); }}>
               <Icon size={17} strokeWidth={1.8} /><span>{item.label}</span>
             </button>;
           })}
         </nav>
         <div className="nav-caption tools-caption">MANAGEMENT</div>
-        <button className={"nav-item " + (activeNav === "Data management" ? "active" : "")} onClick={() => setActiveNav("Data management")}><UploadCloud size={17} /><span>Data management</span></button>
-        <button className={"nav-item " + (activeNav === "Settings" ? "active" : "")} onClick={() => setActiveNav("Settings")}><Settings2 size={17} /><span>Settings</span></button>
+        <button title="Data management" aria-label="Data management" className={"nav-item " + (activeNav === "Data management" ? "active" : "")} onClick={() => setActiveNav("Data management")}><UploadCloud size={17} /><span>Data management</span></button>
+        <button title="Settings" aria-label="Settings" className={"nav-item " + (activeNav === "Settings" ? "active" : "")} onClick={() => setActiveNav("Settings")}><Settings2 size={17} /><span>Settings</span></button>
         <div className="sidebar-bottom">
           <div className="insight-mini"><div className="insight-orb"><Sparkles size={16} /></div><strong>Intelligence, in motion.</strong><p>Turn resource signals into smarter operations.</p><button onClick={() => setActiveNav("Optimization")}>Explore insights <ArrowUpRight size={13} /></button></div>
           <div className="profile-row"><div className="avatar">{session.full_name.slice(0, 1).toUpperCase()}</div><div className="profile-copy"><strong>{session.full_name}</strong><span>{session.email}</span></div></div>
@@ -205,38 +206,44 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
               <div className="welcome-actions"><div className="date-pill"><span className="date-dot" /> {todayLabel}</div><button className="primary-button" onClick={() => setActiveNav("Data management")}><UploadCloud size={16} /> Import data</button></div>
             </section>
 
-            <section className="spatial-overview reveal reveal-2" aria-label="Industrial operations visual overview">
-              <div className="spatial-copy">
-                <span className="spatial-kicker">SENSE INTELLIGENCE · CONTROL CENTER</span>
-                <h2>See the signals.<br/><em>Shape what’s next.</em></h2>
-                <p>A unified view of electricity, water and fuel performance across your facilities.</p>
-                <div className="spatial-live"><span className="spatial-pulse"/>{loadingSummary ? "Syncing workspace" : summaryError ? "Connection needs attention" : "Workspace connection active"}</div>
+            <section className="observatory-stage reveal reveal-2" aria-label="SENSE spatial intelligence observatory">
+              <div className="observatory-heading">
+                <span className="observatory-kicker"><i/> SENSE / OBSERVATORY <b>01 — CONTROL FIELD</b></span>
+                <h2>Operations, <em>in orbit.</em></h2>
+                <p>One spatial view of the resources shaping your operation.</p>
+                <div className="observatory-status"><span className="observatory-live-dot"/>{loadingSummary ? "SYNCING WORKSPACE" : summaryError ? "CONNECTION ATTENTION" : "WORKSPACE LINK ACTIVE"}<span className="status-divider"/> {summary?.record_count?.toLocaleString() ?? "—"} OBSERVATIONS</div>
               </div>
-              <div className="spatial-visual" aria-hidden="true">
-                <div className="spatial-orbit orbit-a"/><div className="spatial-orbit orbit-b"/>
-                <div className="spatial-core">
-                  <svg viewBox="0 0 300 250" role="presentation">
-                    <defs><linearGradient id="plantGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#b8fff0" stopOpacity=".95"/><stop offset="1" stopColor="#4b9fc3" stopOpacity=".55"/></linearGradient><linearGradient id="plantSide" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#4b9ab2"/><stop offset="1" stopColor="#203e68"/></linearGradient></defs>
-                    <path d="M45 181 148 123 258 181 153 239Z" fill="#4bb8b1" opacity=".16" stroke="#78e5d5" strokeOpacity=".45"/>
-                    <path d="M78 166V91l55-31 56 31v75l-55 31Z" fill="url(#plantSide)" stroke="#9ceee2" strokeOpacity=".8" strokeWidth="1.5"/>
-                    <path d="m133 60 56 31-56 32-55-32Z" fill="#8ee7dc" fillOpacity=".32" stroke="#b5fff0" strokeOpacity=".8"/>
-                    <path d="M133 123v74l56-31V91Z" fill="#244b70" stroke="#8de4d7" strokeOpacity=".65"/>
-                    <path d="M96 104h21v20H96zm35 0h21v20h-21zm-35 31h21v20H96zm35 0h21v20h-21z" fill="#a9f4e5" opacity=".72"/>
-                    <path d="M164 92V49l15-9v61M174 40l8-8 8 8" fill="none" stroke="#9beee1" strokeWidth="5" strokeLinecap="round"/>
-                    <path d="M189 145h27v42l-27 15" fill="none" stroke="#8ce5d7" strokeWidth="3" opacity=".85"/>
-                    <path d="M66 183 47 194l22 13 20-12m98 24 22 13 28-16-21-12" fill="none" stroke="#7ddfd2" strokeWidth="2" opacity=".8"/>
-                    <circle cx="133" cy="91" r="5" fill="#d4fff5"/><circle cx="189" cy="112" r="4" fill="#d4fff5"/>
-                  </svg>
-                </div>
-                <span className="orbit-tag tag-energy"><i/> ENERGY</span><span className="orbit-tag tag-water"><i/> WATER</span><span className="orbit-tag tag-fuel"><i/> FUEL</span>
+              <div className="observatory-radar" aria-label="Decorative radar showing tracked resource categories">
+                <div className="radar-grid"><i/><i/><i/><i/></div>
+                <div className="radar-sweep"/>
+                <div className="radar-crosshair radar-crosshair-x"/><div className="radar-crosshair radar-crosshair-y"/>
+                <div className="radar-core"><span>S</span><small>INTELLIGENCE</small></div>
+                <i className="radar-signal signal-energy"><b/></i><i className="radar-signal signal-water"><b/></i><i className="radar-signal signal-fuel"><b/></i>
+                <span className="radar-coordinate coordinate-a">N 04 / 82</span><span className="radar-coordinate coordinate-b">FIELD SCAN · 360°</span>
+                <span className="radar-arc-label">RESOURCE SIGNAL FIELD</span>
               </div>
-              <div className="spatial-stats">
-                <div className="spatial-stat-head"><span>WORKSPACE SNAPSHOT</span><span className="snapshot-dot"/></div>
-                <div className="spatial-stat"><span className="spatial-stat-icon energy">↗</span><div><small>Facilities monitored</small><strong>{summary?.facility_count ?? "—"}</strong></div></div>
-                <div className="spatial-stat"><span className="spatial-stat-icon water">◌</span><div><small>Observations stored</small><strong>{summary?.record_count?.toLocaleString() ?? "—"}</strong></div></div>
-                <div className="spatial-stat"><span className="spatial-stat-icon fuel">⌁</span><div><small>Resource categories</small><strong>{summary?.resources?.length ?? "—"} <small className="spatial-stat-unit">tracked</small></strong></div></div>
-                <p className="spatial-footnote">Values reflect persisted workspace records.</p>
+              <div className="observatory-panel panel-energy">
+                <span className="float-panel-index">01 / RESOURCE</span><span className="float-panel-indicator"><i/> TRACKED</span>
+                <small>ELECTRICITY</small>
+                <strong>{radarResources[0].item ? formatAmount(radarResources[0].item.total_consumption) : "—"} <em>{radarResources[0].item?.unit ?? "awaiting data"}</em></strong>
+                <span className="float-panel-foot">{radarResources[0].item ? radarResources[0].item.record_count.toLocaleString() + " persisted observations" : "No records in this workspace"}</span>
+                <button onClick={() => setResource("electricity")}>Focus signal <ArrowUpRight size={13}/></button>
               </div>
+              <div className="observatory-panel panel-water">
+                <span className="float-panel-index">02 / RESOURCE</span><span className="float-panel-indicator"><i/> TRACKED</span>
+                <small>WATER</small>
+                <strong>{radarResources[1].item ? formatAmount(radarResources[1].item.total_consumption) : "—"} <em>{radarResources[1].item?.unit ?? "awaiting data"}</em></strong>
+                <span className="float-panel-foot">{radarResources[1].item ? radarResources[1].item.record_count.toLocaleString() + " persisted observations" : "No records in this workspace"}</span>
+                <button onClick={() => setResource("water")}>Focus signal <ArrowUpRight size={13}/></button>
+              </div>
+              <div className="observatory-panel panel-fuel">
+                <span className="float-panel-index">03 / RESOURCE</span><span className="float-panel-indicator"><i/> TRACKED</span>
+                <small>FUEL</small>
+                <strong>{radarResources[2].item ? formatAmount(radarResources[2].item.total_consumption) : "—"} <em>{radarResources[2].item?.unit ?? "awaiting data"}</em></strong>
+                <span className="float-panel-foot">{radarResources[2].item ? radarResources[2].item.record_count.toLocaleString() + " persisted observations" : "No records in this workspace"}</span>
+                <button onClick={() => setResource("fuel")}>Focus signal <ArrowUpRight size={13}/></button>
+              </div>
+              <div className="observatory-bottomline"><span><i/> SPATIAL ENGINE ONLINE</span><span>RADAR IS A VISUAL INDEX OF STORED RESOURCE CATEGORIES · NOT A LIVE SENSOR FEED</span></div>
             </section>
             <div className={"notice-strip reveal reveal-2 " + (summary?.data_status === "ready" ? "notice-ready" : "")}>
               <div className="notice-icon"><Sparkles size={15} /></div>
