@@ -95,7 +95,7 @@ export default function AuthScreen({ onAuthenticated }: Props) {
           {error && <p className="auth-error" role="alert">{error}</p>}
           {notice && <p className="auth-notice" role="status">{notice}</p>}
           <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Please wait..." : mode === "login" ? "Sign in to workspace" : "Create workspace"}<ArrowRight size={16} /></button>
-          {mode === "login" && email && notice.toLowerCase().includes("verification") && <button className="text-link" type="button" onClick={resendVerification} disabled={busy}>Resend verification email</button>}
+          {mode === "login" && email && (notice + " " + error).toLowerCase().includes("verif") && <button className="text-link" type="button" onClick={resendVerification} disabled={busy}>Resend verification email</button>}
         </form>
         <div className="auth-security"><LockKeyhole size={13} /> Protected access · Organization-scoped data</div>
       </section>
