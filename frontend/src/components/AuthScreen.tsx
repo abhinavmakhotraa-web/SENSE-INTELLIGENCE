@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { FormEvent } from "react";
 import { Activity, ArrowRight, Factory, LockKeyhole, Mail, UserRound } from "lucide-react";
 import { api } from "../lib/api";
-import type { AuthSession, RegistrationPending } from "../lib/api";
+import type { AuthSession } from "../lib/api";
 
 type Props = { onAuthenticated: (session: AuthSession) => void };
 
@@ -16,21 +16,6 @@ export default function AuthScreen({ onAuthenticated }: Props) {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const token = params.get("token");
-    if (!token) return;
-    setBusy(true);
-    api.verifyEmail(token)
-      .then(result => {
-        setNotice(result.message);
-        setMode("login");
-        window.history.replaceState({}, document.title, window.location.pathname);
-      })
-      .catch(reason => setError(reason instanceof Error ? reason.message : "Email verification failed."))
-      .finally(() => setBusy(false));
-  }, []);
-
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -42,15 +27,7 @@ export default function AuthScreen({ onAuthenticated }: Props) {
         onAuthenticated(session);
       } else {
         const result = await api.register({ full_name: fullName, email, password, organization_name: organizationName });
-        if ("access_token" in result) {
-          onAuthenticated(result);
-        } else {
-          const pending = result as RegistrationPending;
-          setNotice(pending.message);
-          setEmail(pending.email);
-          setPassword("");
-          setMode("login");
-        }
+        onAuthenticated(result);
       }
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Authentication failed.");
@@ -59,19 +36,6 @@ export default function AuthScreen({ onAuthenticated }: Props) {
     }
   }
 
-  async function resendVerification() {
-    setError("");
-    setNotice("");
-    setBusy(true);
-    try {
-      const result = await api.resendVerification(email);
-      setNotice(result.message);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Could not request another verification email.");
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <main className="auth-shell">
@@ -95,7 +59,6 @@ export default function AuthScreen({ onAuthenticated }: Props) {
           {error && <p className="auth-error" role="alert">{error}</p>}
           {notice && <p className="auth-notice" role="status">{notice}</p>}
           <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Please wait..." : mode === "login" ? "Sign in to workspace" : "Create workspace"}<ArrowRight size={16} /></button>
-          {mode === "login" && email && (notice + " " + error).toLowerCase().includes("verif") && <button className="text-link" type="button" onClick={resendVerification} disabled={busy}>Resend verification email</button>}
         </form>
         <div className="auth-security"><LockKeyhole size={13} /> Protected access · Organization-scoped data</div>
       </section>
