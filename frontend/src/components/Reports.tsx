@@ -62,6 +62,7 @@ export default function Reports({ session }: Props) {
       anchor.remove();
       URL.revokeObjectURL(url);
       setMessage(`Exported ${rows.length.toLocaleString()} persisted records.${rows.length === MAX_EXPORT_ROWS ? " Export limit reached; narrow the date range for additional records." : ""}`);
+      window.dispatchEvent(new CustomEvent("sense-motion-event", { detail: { type: "export" } }));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Report export could not be completed.");
     } finally {
