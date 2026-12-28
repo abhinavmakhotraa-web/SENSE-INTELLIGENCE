@@ -1064,3 +1064,8 @@ body:before{
  .spatial-live-pulse{animation:none!important}
  .spatial-dock-item,.spatial-command,.primary-button,.entry-primary{transition:none!important}
 }
+
+.spatial-brand-copy small{display:block;font:600 7px "DM Sans",sans-serif;letter-spacing:1.35px;color:#b8a59a}
+.spatial-brand-copy small:first-of-type{color:#ff9a69;letter-spacing:.7px;font-size:8px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spatial-user-name{color:#d9c7ba;font:600 9px "DM Sans",sans-serif;letter-spacing:.3px;white-space:nowrap}
+@media(max-width:560px){.spatial-user-name{display:none}.spatial-brand-copy small{display:none}.spatial-brand-copy small:first-of-type{display:block}}
