@@ -2,6 +2,7 @@ from functools import lru_cache
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
 class Settings(BaseSettings):
     app_name: str = "SENSE INTELLIGENCE API"
     app_version: str = "0.1.0"
@@ -12,6 +13,9 @@ class Settings(BaseSettings):
     jwt_issuer: str = "sense-intelligence"
     access_token_expire_minutes: int = 30
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    resend_api_key: str = ""
+    email_from: str = "onboarding@resend.dev"
+    frontend_url: str = "http://localhost:5173"
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     @model_validator(mode="after")
@@ -23,8 +27,10 @@ class Settings(BaseSettings):
                 raise ValueError("Production must use PostgreSQL or another supported server database.")
         return self
 
+
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
 
 settings = get_settings()
