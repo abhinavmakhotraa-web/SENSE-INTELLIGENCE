@@ -122,6 +122,7 @@ it("runs anomaly detection using the authenticated workspace API", async () => {
 it("shows account and workspace settings from the authenticated session", async () => {
   mockApi();
   render(<App />);
+  fireEvent.click(screen.getByRole("button", { name: /^log in$/i }));
   fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "operator@example.com" } });
   fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "test-password" } });
   fireEvent.click(screen.getByRole("button", { name: /log in to workspace/i }));
