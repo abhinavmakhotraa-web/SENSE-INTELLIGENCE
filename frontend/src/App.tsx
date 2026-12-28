@@ -272,12 +272,56 @@ function WorkspaceApp({ session, onLogout }: { session: AuthSession; onLogout: (
   );
 }
 
+function EntryScreen({ onLogin, onGetStarted }: { onLogin: () => void; onGetStarted: () => void }) {
+  return (
+    <main className="entry-screen">
+      <div className="entry-grain" aria-hidden="true" />
+      <div className="entry-atmosphere" aria-hidden="true">
+        <span className="entry-orbit entry-orbit-a" /><span className="entry-orbit entry-orbit-b" />
+        <span className="entry-orbit entry-orbit-c" />
+        <span className="entry-pane entry-pane-a"><i/><i/><i/><b/><em/></span>
+        <span className="entry-pane entry-pane-b"><i/><i/><i/><b/><em/></span>
+        <span className="entry-pane entry-pane-c"><i/><i/><i/><b/><em/></span>
+        <span className="entry-pane entry-pane-d"><i/><i/><i/><b/><em/></span>
+        <span className="entry-pane entry-pane-e"><i/><i/><i/><b/><em/></span>
+        <span className="entry-drop entry-drop-a"/><span className="entry-drop entry-drop-b"/>
+        <span className="entry-drop entry-drop-c"/><span className="entry-drop entry-drop-d"/>
+        <span className="entry-drop entry-drop-e"/><span className="entry-drop entry-drop-f"/>
+        <span className="entry-light entry-light-a"/><span className="entry-light entry-light-b"/>
+      </div>
+      <header className="entry-header">
+        <div className="entry-brand"><span className="entry-brand-mark"><Activity size={19}/></span><span><strong>SENSE</strong><small>INTELLIGENCE</small></span></div>
+        <span className="entry-header-note"><i/> INDUSTRIAL RESOURCE INTELLIGENCE</span>
+      </header>
+      <section className="entry-center">
+        <div className="entry-center-orb" aria-hidden="true">
+          <span className="entry-orb-ring ring-one"/><span className="entry-orb-ring ring-two"/>
+          <span className="entry-orb-ring ring-three"/>
+          <span className="entry-orb-core"><Activity size={34} strokeWidth={1.2}/></span>
+          <i className="entry-orb-node node-one"/><i className="entry-orb-node node-two"/><i className="entry-orb-node node-three"/>
+        </div>
+        <div className="entry-overline"><span/> A CLEARER VIEW OF EVERY RESOURCE <span/></div>
+        <h1>Intelligence<br/><em>in motion.</em></h1>
+        <p className="entry-description">Understand your resources. Detect what matters.<br/>Make every operational decision more informed.</p>
+        <div className="entry-actions">
+          <button className="entry-primary" onClick={onGetStarted}>Get started <ArrowRight size={17}/></button>
+          <button className="entry-secondary" onClick={onLogin}>Log in <ArrowRight size={15}/></button>
+        </div>
+        <div className="entry-trust"><span><i/> RESOURCE VISIBILITY</span><b/><span>ANOMALY INTELLIGENCE</span><b/><span>SMARTER OPERATIONS</span></div>
+      </section>
+      <footer className="entry-footer"><span>© {new Date().getFullYear()} SENSE INTELLIGENCE</span><span>CLARITY FOR EVERY RESOURCE</span></footer>
+    </main>
+  );
+}
+
 function App() {
   const [session, setSession] = useState<AuthSession | null>(() => {
     const stored = sessionStorage.getItem("sense-intelligence-session");
     if (!stored) return null;
     try { return JSON.parse(stored) as AuthSession; } catch { sessionStorage.removeItem("sense-intelligence-session"); return null; }
   });
+  const [showAuth, setShowAuth] = useState(false);
+  const [authMode, setAuthMode] = useState<"login" | "register">("login");
   function authenticate(next: AuthSession) {
     if (!next.organizations.length) return;
     sessionStorage.setItem("sense-intelligence-session", JSON.stringify(next));
@@ -286,8 +330,11 @@ function App() {
   function logout() {
     sessionStorage.removeItem("sense-intelligence-session");
     setSession(null);
+    setShowAuth(false);
   }
-  return session ? <WorkspaceApp session={session} onLogout={logout} /> : <AuthScreen onAuthenticated={authenticate} />;
+  if (session) return <WorkspaceApp session={session} onLogout={logout} />;
+  if (!showAuth) return <EntryScreen onLogin={() => { setAuthMode("login"); setShowAuth(true); }} onGetStarted={() => { setAuthMode("register"); setShowAuth(true); }} />;
+  return <AuthScreen initialMode={authMode} onBack={() => setShowAuth(false)} onAuthenticated={authenticate} />;
 }
 
 export default App;
