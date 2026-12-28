@@ -309,3 +309,58 @@ select option,.forecast-fields option{background:#17191d!important;color:#f5f6f8
 @media(max-width:850px){.auth-layout{grid-template-columns:1fr;max-width:500px;gap:28px;padding:34px 0}.auth-story{display:none}.auth-scene-pane{opacity:.2}}
 @media(max-width:520px){.auth-experience{padding:18px 16px}.auth-topline-status{font-size:7px;letter-spacing:.8px}.auth-card{padding:23px 19px}.auth-footer{font-size:7px;letter-spacing:.8px}.account-management{padding:18px}.account-action-row{align-items:flex-start;flex-direction:column}.account-action-row .secondary-button{width:100%;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.page-transition,.auth-experience *,.auth-scene *{animation:none!important;transition:none!important}.page-transition{filter:none!important;transform:none!important}}
+
+
+/* SENSE cinematic motion system — monochrome, decorative and non-interactive. */
+.motion-atmosphere{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;isolation:isolate;perspective:1200px;contain:paint}
+.motion-atmosphere:before{content:"";position:absolute;inset:-20%;background:radial-gradient(ellipse at 50% 48%,rgba(255,255,255,.035),transparent 48%);animation:atmosphere-breathe 18s ease-in-out infinite alternate}
+@keyframes atmosphere-breathe{to{transform:scale(1.12) translate3d(1.5%,-1%,0);opacity:.55}}
+.neural-field{position:absolute;inset:0;opacity:.46;mask-image:radial-gradient(ellipse at center,#000 12%,transparent 78%)}
+.neural-particle{position:absolute;left:calc((var(--particle-index,0) * 3.7%) + 2%);top:calc((var(--particle-index,0) * 7.1%) + 4%);width:2px;height:2px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 0 10px rgba(255,255,255,.65);animation:particle-drift 12s ease-in-out infinite alternate}
+.neural-particle:nth-child(1){left:4%;top:18%;animation-delay:-2s}.neural-particle:nth-child(2){left:9%;top:67%;animation-delay:-7s}.neural-particle:nth-child(3){left:14%;top:39%;animation-delay:-4s}.neural-particle:nth-child(4){left:19%;top:83%;animation-delay:-9s}.neural-particle:nth-child(5){left:24%;top:24%;animation-delay:-3s}.neural-particle:nth-child(6){left:29%;top:57%;animation-delay:-6s}.neural-particle:nth-child(7){left:34%;top:12%;animation-delay:-8s}.neural-particle:nth-child(8){left:39%;top:76%;animation-delay:-1s}.neural-particle:nth-child(9){left:44%;top:33%;animation-delay:-5s}.neural-particle:nth-child(10){left:49%;top:88%;animation-delay:-10s}.neural-particle:nth-child(11){left:54%;top:17%;animation-delay:-4s}.neural-particle:nth-child(12){left:59%;top:62%;animation-delay:-7s}.neural-particle:nth-child(13){left:64%;top:42%;animation-delay:-2s}.neural-particle:nth-child(14){left:69%;top:80%;animation-delay:-8s}.neural-particle:nth-child(15){left:74%;top:20%;animation-delay:-3s}.neural-particle:nth-child(16){left:79%;top:54%;animation-delay:-9s}.neural-particle:nth-child(17){left:84%;top:11%;animation-delay:-5s}.neural-particle:nth-child(18){left:89%;top:72%;animation-delay:-1s}.neural-particle:nth-child(19){left:94%;top:35%;animation-delay:-6s}.neural-particle:nth-child(20){left:7%;top:91%;animation-delay:-11s}.neural-particle:nth-child(21){left:17%;top:8%;animation-delay:-5s}.neural-particle:nth-child(22){left:31%;top:94%;animation-delay:-7s}.neural-particle:nth-child(23){left:47%;top:6%;animation-delay:-3s}.neural-particle:nth-child(24){left:61%;top:95%;animation-delay:-9s}.neural-particle:nth-child(25){left:76%;top:91%;animation-delay:-4s}.neural-particle:nth-child(26){left:91%;top:7%;animation-delay:-8s}.neural-particle:nth-child(27){left:97%;top:57%;animation-delay:-2s}.neural-particle:nth-child(28){left:52%;top:49%;animation-delay:-6s}
+@keyframes particle-drift{0%{transform:translate3d(-8px,8px,0) scale(.65);opacity:.2}50%{opacity:.85}100%{transform:translate3d(18px,-24px,0) scale(1.35);opacity:.28}}
+.motion-radar{position:absolute;width:min(44vw,590px);aspect-ratio:1;right:-15%;top:12%;border:1px solid rgba(255,255,255,.055);border-radius:50%;opacity:.38;transform:rotateX(62deg) rotateZ(-18deg);transform-style:preserve-3d}
+.motion-radar:before,.motion-radar:after{content:"";position:absolute;inset:15%;border:1px solid rgba(255,255,255,.055);border-radius:50%}
+.motion-radar:after{inset:32%}
+.motion-radar>i{position:absolute;inset:0;border:1px solid rgba(255,255,255,.035);border-radius:50%;transform:scaleX(.5)}
+.motion-radar>i:nth-child(2){transform:scaleY(.5)}.motion-radar>i:nth-child(3){transform:rotate(45deg) scaleX(.72)}
+.motion-radar span{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 78%,rgba(255,255,255,.2) 94%,transparent 100%);mask:radial-gradient(circle,transparent 0 12%,#000 13% 100%);animation:radar-sweep 14s linear infinite}
+@keyframes radar-sweep{to{transform:rotate(360deg)}}
+.motion-orbital{position:absolute;width:330px;height:330px;left:25%;bottom:-210px;border:1px solid rgba(255,255,255,.055);border-radius:50%;opacity:.34;transform:rotateX(68deg)}
+.motion-orbital:before,.motion-orbital:after{content:"";position:absolute;inset:16%;border:1px solid rgba(255,255,255,.07);border-radius:50%}
+.motion-orbital:after{inset:34%}
+.motion-orbital i{position:absolute;left:50%;top:-4px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 15px rgba(255,255,255,.8);transform-origin:0 169px;animation:orbital-spin 22s linear infinite}
+.motion-orbital i:nth-child(2){animation-duration:31s;animation-direction:reverse;transform-origin:0 145px}.motion-orbital i:nth-child(3){animation-duration:39s;transform-origin:0 125px}
+.motion-orbital span{position:absolute;inset:47%;border-radius:50%;background:rgba(255,255,255,.22);box-shadow:0 0 34px rgba(255,255,255,.2)}
+@keyframes orbital-spin{to{transform:rotate(360deg)}}
+.motion-waveform{position:absolute;left:14%;right:10%;bottom:5%;height:125px;opacity:.14;filter:drop-shadow(0 0 8px rgba(255,255,255,.22))}
+.motion-waveform svg{width:100%;height:100%;overflow:visible}.motion-waveform path{fill:none;stroke:rgba(255,255,255,.65);stroke-width:1.1;stroke-dasharray:8 13;animation:wave-dash 24s linear infinite}.motion-waveform path+path{opacity:.42;animation-direction:reverse}
+@keyframes wave-dash{to{stroke-dashoffset:-420}}
+.motion-pane{transform-style:preserve-3d;will-change:transform;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.motion-pane.pane-one{animation:motion-pane-a 19s ease-in-out infinite}.motion-pane.pane-two{animation:motion-pane-b 23s ease-in-out infinite}.motion-pane.pane-three{animation:motion-pane-c 27s ease-in-out infinite}
+@keyframes motion-pane-a{50%{transform:translate3d(18px,-26px,35px) rotateY(13deg) rotateZ(-5deg)}}@keyframes motion-pane-b{50%{transform:translate3d(-22px,20px,25px) rotateY(-15deg) rotateZ(4deg)}}@keyframes motion-pane-c{50%{transform:translate3d(14px,18px,-20px) rotateX(12deg) rotateZ(3deg)}}
+.event-flash{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.18),transparent 48%);mix-blend-mode:screen}
+.motion-atmosphere[data-event="import"] .event-flash,.motion-atmosphere[data-event="anomaly"] .event-flash,.motion-atmosphere[data-event="forecast"] .event-flash,.motion-atmosphere[data-event="optimization"] .event-flash,.motion-atmosphere[data-event="export"] .event-flash,.motion-atmosphere[data-event="analysis"] .event-flash{animation:event-flare 1.35s ease-out both}
+.motion-atmosphere[data-event="import"] .neural-particle{animation-duration:2s;box-shadow:0 0 18px rgba(255,255,255,.95)}
+.motion-atmosphere[data-event="anomaly"] .motion-radar span{animation-duration:1.15s}
+.motion-atmosphere[data-event="forecast"] .motion-waveform{opacity:.42;transition:opacity .25s ease}
+.motion-atmosphere[data-event="optimization"] .motion-orbital{opacity:.72;transition:opacity .25s ease}
+.motion-atmosphere[data-event="export"] .motion-waveform{opacity:.34;transition:opacity .25s ease}
+@keyframes event-flare{0%{opacity:0;transform:scale(.82)}22%{opacity:.8}100%{opacity:0;transform:scale(1.18)}}
+.glass-panel{transform-style:preserve-3d;transition:transform .45s cubic-bezier(.2,.7,.2,1),border-color .35s ease,box-shadow .35s ease}
+.glass-panel:hover{transform:perspective(1100px) translateY(-2px) rotateX(.65deg) rotateY(-.45deg);border-color:rgba(255,255,255,.23);box-shadow:0 24px 65px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.12)}
+.glass-panel:active{transform:perspective(1100px) scale(.992)}
+.glass-panel:after{pointer-events:none}
+.glass-panel:where(.metric-card,.chart-card,.anomaly-card,.upload-panel,.data-guidance,.data-intro,.bottom-card,.account-management):before{content:"";position:absolute;inset:-1px;z-index:2;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 15%,rgba(255,255,255,.11) 48%,transparent 66%);transform:translateX(-125%);opacity:0}
+.glass-panel:where(.metric-card,.chart-card,.anomaly-card,.upload-panel,.data-guidance,.data-intro,.bottom-card,.account-management):hover:before{opacity:1;animation:glass-light-sweep 1.1s ease-out both}
+@keyframes glass-light-sweep{to{transform:translateX(125%)}}
+.primary-button,.secondary-button,.nav-item,.range-switch button,.text-link{transition:transform .28s cubic-bezier(.2,.8,.2,1),background .28s ease,box-shadow .28s ease,color .28s ease}
+.primary-button:hover,.secondary-button:hover{transform:translateY(-2px) scale(1.012)}
+.primary-button:active,.secondary-button:active{transform:translateY(1px) scale(.985)}
+.content-wrap.page-transition{animation:cinematic-module-enter .72s cubic-bezier(.16,1,.3,1) both;transform-origin:50% 18%;backface-visibility:hidden}
+@keyframes cinematic-module-enter{0%{opacity:0;transform:translate3d(0,26px,-35px) scale(.975);filter:blur(9px)}62%{opacity:1;filter:blur(0)}100%{transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+.nav-item.active{animation:nav-arrive .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes nav-arrive{0%{transform:translateX(-7px);filter:brightness(1.7)}100%{transform:translateX(0);filter:brightness(1)}}
+.metric-card,.chart-card,.anomaly-card,.upload-panel,.data-guidance,.data-intro,.bottom-card{position:relative;overflow:hidden}
+@media(max-width:760px){.motion-radar{width:76vw;right:-40%;top:22%;opacity:.22}.motion-orbital{left:-12%;bottom:-230px}.motion-waveform{left:2%;right:2%;bottom:2%;height:75px}.motion-pane{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.motion-atmosphere *,.motion-atmosphere:before,.glass-panel,.glass-panel:before,.content-wrap.page-transition,.nav-item.active{animation:none!important;transition:none!important;transform:none!important;filter:none!important}.neural-field,.motion-radar,.motion-orbital,.motion-waveform,.motion-pane,.water-drop,.event-flash{display:none!important}.glass-panel:hover,.glass-panel:active{transform:none!important}}
