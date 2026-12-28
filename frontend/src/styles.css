@@ -98,3 +98,76 @@ body{background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.78),transpar
 @media(max-width:900px){.app-shell{padding:10px}.sidebar{inset:10px auto 10px 10px}.main-area{margin-left:0;min-height:calc(100vh - 20px);border-radius:22px}.content-wrap{padding:25px 24px 20px}.topbar{padding:0 24px}}
 @media(max-width:700px){.app-shell{padding:0}.main-area{min-height:100vh;border-radius:0;border:0}.content-wrap{padding:22px 16px 18px}.topbar{padding:0 16px}.spatial-overview{grid-template-columns:1fr;gap:8px;padding:21px 18px}.spatial-copy h2{font-size:28px}.spatial-visual{grid-column:auto;grid-row:auto;min-height:205px}.spatial-core{width:210px}.spatial-stats{grid-column:auto;display:grid;grid-template-columns:1fr 1fr;border-left:0;padding:0}.spatial-stat-head,.spatial-footnote{grid-column:1/-1}.spatial-stat{padding:9px 7px}.spatial-stat strong{font-size:16px}.tag-energy{left:12%}.tag-water{right:6%}}
 @media(prefers-reduced-motion:reduce){.spatial-core svg{filter:none}}
+
+
+/* MONOCHROME GLASS PASS — neutral glass only, high-contrast typography. */
+:root{
+ color-scheme:dark;
+ --muted:#c1c7d0;
+ --line:rgba(255,255,255,.19);
+ --glass:rgba(255,255,255,.055);
+ --mint:#f2f4f7;--blue:#e3e7ec;--violet:#cbd1d9;
+}
+html,body{background:#111316!important;color:#f4f6f8}
+body{background:radial-gradient(ellipse at 50% -15%,rgba(255,255,255,.12),transparent 48%),linear-gradient(145deg,#171a1e,#0d0f12 68%,#17191d)!important}
+.app-shell{background:transparent}
+.ambient-one,.ambient-two{background:#fff!important;opacity:.035!important;filter:blur(110px)}
+.sidebar,.main-area,.glass-panel,.spatial-overview,.metric-card,.chart-card,.anomaly-card,.bottom-card,
+.settings-card,.module-placeholder,.upload-panel,.data-guidance,.auth-card,.workspace-switcher,
+.insight-mini,.notice-strip,.spatial-stat,.anomaly-result,.forecast-fields input,.forecast-fields select,
+.optimization-fields input,.optimization-fields select,.workspace-id,.date-pill,.subtle-select{
+ background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035))!important;
+ border-color:rgba(255,255,255,.19)!important;
+ box-shadow:0 18px 45px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.12)!important;
+ backdrop-filter:blur(28px) saturate(75%)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(75%)!important;
+}
+.sidebar{background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035))!important}
+.main-area{background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.018))!important}
+.spatial-overview{background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.025))!important}
+.spatial-overview:before{background:linear-gradient(110deg,transparent,rgba(255,255,255,.045),transparent)!important}
+.brand-mark,.primary-button,.nav-item.active,.metric-selected,.metric-icon,.settings-icon,
+.spatial-stat-icon,.notice-icon,.insight-orb,.orbit-tag,.orbit-tag i,.status-dot,.date-dot,
+.spatial-pulse,.snapshot-dot,.workspace-icon,.result-title,.analysis-note,.import-result,
+.file-drop,.upload-button,.action-button,.secondary-button,.icon-button,.tab-button,.filter-button,
+.segment-button,.pagination button,.data-table th,.data-table tr:hover{
+ background:rgba(255,255,255,.075)!important;
+ color:#f4f6f8!important;
+ border-color:rgba(255,255,255,.2)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+button,.nav-item,.text-link,.template-link,.workspace-id button,.logout-button,
+.notice-strip button,.insight-mini button{color:#f1f3f6!important}
+button:hover,.nav-item:hover,.icon-button:hover,.primary-button:hover{
+ background:rgba(255,255,255,.15)!important;color:#fff!important;
+ border-color:rgba(255,255,255,.32)!important;
+}
+.nav-item.active{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)!important}
+.nav-item.active:after,.status-dot,.date-dot,.spatial-pulse,.snapshot-dot,.orbit-tag i{
+ background:#fff!important;box-shadow:0 0 9px rgba(255,255,255,.55)!important
+}
+.brand-mark{color:#fff!important}
+h1,h2,h3,h4,strong,.welcome-row h1,.welcome-row h1 span,.spatial-copy h2,.spatial-copy h2 em,
+.metric-value,.metric-label,.card-heading h3,.section-heading h2,.settings-card h3,
+.spatial-stat strong,.result-title,.workspace-id code,.forecast-fields label{
+ color:#f5f6f8!important
+}
+p,small,label,.welcome-subtitle,.spatial-copy p,.spatial-live,.spatial-stat small,
+.spatial-footnote,.metric-description,.forecast-hint,.module-placeholder p,
+.data-guidance ul,.analysis-note p,.chart-empty,.nav-caption,.breadcrumb,
+.system-status,.workspace-copy span,.profile-copy span,.muted-icon{
+ color:#c0c6cf!important
+}
+.eyebrow,.section-kicker,.spatial-kicker,.spatial-stat-head,.brand-sub{color:#d6dbe2!important}
+.metric-icon.mint,.metric-icon.blue,.metric-icon.violet,.spatial-stat-icon.water,
+.spatial-stat-icon.fuel,.tag-water i,.tag-fuel i{color:#fff!important;background:rgba(255,255,255,.075)!important}
+.spatial-orbit,.orbit-a,.orbit-b{border-color:rgba(255,255,255,.22)!important}
+.spatial-core{background:radial-gradient(circle,rgba(255,255,255,.12),rgba(255,255,255,.025) 58%,transparent 72%)!important}
+.spatial-core svg{filter:grayscale(1) brightness(1.5)!important}
+.orbit-tag{color:#f4f6f8!important}
+input,select,textarea{background:rgba(255,255,255,.055)!important;color:#f5f6f8!important;border-color:rgba(255,255,255,.22)!important}
+input::placeholder,textarea::placeholder{color:#aeb5bf!important}
+select option,.forecast-fields option{background:#17191d!important;color:#f5f6f8!important}
+:focus-visible{outline-color:#fff!important}
+.status-error,.chart-error,.anomaly-error{color:#f1f1f1!important}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
