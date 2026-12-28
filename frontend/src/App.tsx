@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  Activity, ArrowUpRight, ChevronDown, CircleHelp, Command,
+  Activity, ArrowRight, ArrowUpRight, ChevronDown, CircleHelp, Command,
   Droplets, Factory, Fuel, Gauge, LayoutDashboard, Leaf, LogOut, Menu,
   MoreHorizontal, Settings2, ShieldAlert, SlidersHorizontal, Sparkles, TrendingUp,
   UploadCloud, Waves, Zap
