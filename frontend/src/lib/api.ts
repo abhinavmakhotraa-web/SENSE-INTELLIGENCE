@@ -1,5 +1,4 @@
 export type Organization = { id: string; name: string; role: string };
-export type RegistrationPending = { message: string; email: string };
 export type AuthSession = {
   access_token: string;
   token_type: "bearer";
@@ -153,11 +152,7 @@ async function request<T>(path: string, options: RequestInit = {}, token?: strin
 
 export const api = {
   register: (payload: { full_name: string; email: string; password: string; organization_name: string }) =>
-    request<AuthSession | RegistrationPending>("/auth/register", { method: "POST", body: JSON.stringify(payload) }),
-  verifyEmail: (token: string) =>
-    request<{ message: string }>("/auth/verify-email", { method: "POST", body: JSON.stringify({ token }) }),
-  resendVerification: (email: string) =>
-    request<{ message: string }>("/auth/resend-verification", { method: "POST", body: JSON.stringify({ email }) }),
+    request<AuthSession>("/auth/register", { method: "POST", body: JSON.stringify(payload) }),
   login: (payload: { email: string; password: string }) =>
     request<AuthSession>("/auth/login", { method: "POST", body: JSON.stringify(payload) }),
   summary: (token: string, organizationId: string) =>
