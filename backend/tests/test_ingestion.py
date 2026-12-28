@@ -71,6 +71,7 @@ def test_production_registration_requires_one_time_email_verification(client, mo
     from urllib.parse import parse_qs, urlparse
 
     monkeypatch.setattr(settings, "environment", "production")
+    monkeypatch.setattr(settings, "public_registration_enabled", True)
     delivered = {}
     monkeypatch.setattr(
         "app.api.auth.send_verification_email",
@@ -108,6 +109,7 @@ def test_production_registration_requires_one_time_email_verification(client, mo
 
 def test_production_registration_can_resend_verification(client, monkeypatch):
     monkeypatch.setattr(settings, "environment", "production")
+    monkeypatch.setattr(settings, "public_registration_enabled", True)
     monkeypatch.setattr(
         "app.api.auth.send_verification_email",
         lambda recipient, verification_url: None,
