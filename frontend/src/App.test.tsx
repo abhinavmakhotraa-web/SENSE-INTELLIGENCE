@@ -63,8 +63,10 @@ afterEach(() => {
 });
 
 describe("SENSE INTELLIGENCE real-data application", () => {
-  it("starts with an authenticated sign-in screen", () => {
+  it("starts with the welcome screen and opens login", () => {
     render(<App />);
+    expect(screen.getByRole("heading", { name: /intelligence in motion/i })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^log in$/i }));
     expect(screen.getByRole("heading", { name: /welcome back/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/email address/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
@@ -73,6 +75,7 @@ describe("SENSE INTELLIGENCE real-data application", () => {
   it("loads the real-data empty state after authentication", async () => {
     mockApi();
     render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /^log in$/i }));
     fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "operator@example.com" } });
     fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "test-password" } });
     fireEvent.click(screen.getByRole("button", { name: /log in to workspace/i }));
@@ -85,6 +88,7 @@ describe("SENSE INTELLIGENCE real-data application", () => {
   it("uploads a selected operational CSV and displays the server result", async () => {
     mockApi();
     render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /^log in$/i }));
     fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "operator@example.com" } });
     fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "test-password" } });
     fireEvent.click(screen.getByRole("button", { name: /log in to workspace/i }));
