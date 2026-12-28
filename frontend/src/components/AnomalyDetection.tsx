@@ -19,6 +19,7 @@ export default function AnomalyDetection({ session }: Props) {
     try {
       const result = await api.runAnomaly(session.access_token, organizationId, resource === "all" ? null : resource);
       setRun(result);
+      window.dispatchEvent(new CustomEvent("sense-motion-event", { detail: { type: "anomaly" } }));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Anomaly analysis could not be completed.");
     } finally {
