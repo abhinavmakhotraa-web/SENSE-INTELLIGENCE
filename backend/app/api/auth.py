@@ -62,6 +62,8 @@ def deliver_verification(user: User, raw_token: str) -> None:
 
 @router.post("/register", response_model=None, status_code=status.HTTP_201_CREATED)
 def register(payload: RegisterRequest, db: Session = Depends(get_db)):
+    if settings.environment.lower() == "production" and not settings.public_registration_enabled:
+        raise HTTPException(status_code=403, detail="Public registration is temporarily disabled while account abuse protections are completed.")
     if db.scalar(select(User.id).where(User.email == payload.email)):
         raise HTTPException(status_code=409, detail="An account with this email already exists.")
 
