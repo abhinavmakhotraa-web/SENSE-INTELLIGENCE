@@ -125,7 +125,28 @@ export type OptimizationScenario = {
   created_at: string;
 };
 
-export class ApiError extends Error {
+
+export type ResourceIntensityItem = {
+  facility_id: string;
+  department: string | null;
+  resource_type: "electricity" | "water" | "fuel";
+  consumption_unit: string;
+  production_unit: string;
+  total_consumption: number;
+  total_production: number;
+  consumption_per_production_unit: number;
+  record_count: number;
+  production_record_count: number;
+};
+
+export type ResourceIntensityReport = {
+  start_date: string;
+  end_date: string;
+  measured_records_only: true;
+  excluded_records_without_production: number;
+  items: ResourceIntensityItem[];
+};
+\nexport class ApiError extends Error {
   constructor(message: string, public readonly status: number) {
     super(message);
     this.name = "ApiError";
@@ -159,6 +180,13 @@ export const api = {
     request<DashboardSummary>("/analytics/summary", {}, token, organizationId),
   trend: (token: string, organizationId: string, resource: string, startDate: string, endDate: string) =>
     request<ConsumptionTrend>(`/analytics/trend?resource_type=${resource}&start_date=${startDate}&end_date=${endDate}`, {}, token, organizationId),
+
+  resourceIntensity: (token: string, organizationId: string, startDate: string, endDate: string, resource: string | null, facilityId: string | null = null) => {
+    const params = new URLSearchParams({ start_date: startDate, end_date: endDate });
+    if (resource) params.set("resource_type", resource);
+    if (facilityId) params.set("facility_id", facilityId);
+    return request<ResourceIntensityReport>(`/analytics/resource-intensity?${params.toString()}`, {}, token, organizationId);
+  },
   runAnomaly: (token: string, organizationId: string, resource: string | null) =>
     request<AnomalyRun>("/analytics/anomalies/run" + (resource ? "?resource_type=" + encodeURIComponent(resource) : ""), { method: "POST" }, token, organizationId),
   runForecast: (token: string, organizationId: string, facilityId: string, resource: string, horizonDays: number) =>
