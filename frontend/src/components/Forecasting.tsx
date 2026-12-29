@@ -47,8 +47,8 @@ export default function Forecasting({ session }: Props) {
   const chartData = run?.forecast.map(point => ({
     day: new Date(point.day + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }),
     predicted: point.predicted_consumption,
-    lower: point.lower_bound,
-    upper: point.upper_bound,
+    lower: point.lower_bound ?? point.predicted_consumption,
+    upper: point.upper_bound ?? point.predicted_consumption,
   })) ?? [];
 
   return (
