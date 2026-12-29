@@ -266,6 +266,7 @@ export const api = {
     target_reduction_pct: number;
     unit_cost: number | null;
     currency_code: string | null;
+    implementation_cost: number | null;
   }) => request<OptimizationScenario>("/analytics/optimization/scenario", { method: "POST", body: JSON.stringify(payload) }, token, organizationId),
   importFile: (token: string, organizationId: string, file: File) => {
     const form = new FormData();
