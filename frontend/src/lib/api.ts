@@ -13,10 +13,15 @@ export type ResourceSummary = {
   unit: string;
   total_consumption: number;
   record_count: number;
+  data_scope: "measured" | "simulated";
 };
 export type DashboardSummary = {
   record_count: number;
+  measured_record_count: number;
+  simulated_record_count: number;
   facility_count: number;
+  measured_facility_count: number;
+  simulated_facility_count: number;
   latest_record_at: string | null;
   resources: ResourceSummary[];
   data_status: "ready" | "empty";
