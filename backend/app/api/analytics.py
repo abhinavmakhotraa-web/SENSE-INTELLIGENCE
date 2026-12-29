@@ -27,7 +27,7 @@ def get_dashboard_summary(
 ) -> DashboardSummary:
     base = select(ConsumptionRecord).where(
         ConsumptionRecord.organization_id == membership.organization_id,
-        ConsumptionRecord.data_source.in_(["uploaded", "user_entered"]),
+        ConsumptionRecord.data_source.in_(["uploaded", "user_entered", "simulated"]),
     ).subquery()
     totals = db.execute(
         select(
