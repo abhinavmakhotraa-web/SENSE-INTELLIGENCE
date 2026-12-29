@@ -88,7 +88,7 @@ def get_consumption_trend(
     filters = [
         ConsumptionRecord.organization_id == membership.organization_id,
         ConsumptionRecord.resource_type == resource_type,
-        ConsumptionRecord.data_source.in_(["uploaded", "user_entered", "simulated"]),
+        ConsumptionRecord.data_source.in_(["uploaded", "user_entered"]),
         ConsumptionRecord.timestamp >= datetime.combine(start, time.min, tzinfo=timezone.utc),
         ConsumptionRecord.timestamp < datetime.combine(end + timedelta(days=1), time.min, tzinfo=timezone.utc),
     ]
