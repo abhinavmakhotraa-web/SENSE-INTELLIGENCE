@@ -1116,3 +1116,13 @@ body:before{
 @media(max-width:900px){.facility-scene{min-height:330px}.facility-blueprint{width:88%}.facility-callout{font-size:6px}.facility-resource-floats{gap:8px}.facility-resource-float{padding:13px;border-radius:16px}}
 @media(max-width:600px){.facility-visual{padding:14px 11px 12px;border-radius:22px}.facility-visual-topline{font-size:6px;letter-spacing:.8px}.facility-scene{min-height:250px}.facility-blueprint{width:110%;max-width:none}.facility-callout{display:none}.facility-model-caption{bottom:7px;font-size:6px}.facility-resource-floats{grid-template-columns:1fr;gap:8px}.facility-resource-float{padding:11px 13px}.facility-resource-float strong{margin:7px 0;font-size:20px}.facility-float-foot{font-size:7px}.facility-model-footer{justify-content:flex-start;font-size:6px;line-height:1.7}.facility-model-footer span:last-child{width:100%}}
 @media(prefers-reduced-motion:reduce){.facility-pipeline,.facility-nodes circle{animation:none!important}.facility-resource-float{transition:none!important}}
+\n
+/* Production-normalized resource intelligence */
+.intensity-panel{margin-top:16px}
+.table-scroll{width:100%;overflow-x:auto;margin-top:18px}
+.intensity-table{width:100%;border-collapse:collapse;min-width:680px;font-size:11px}
+.intensity-table th{text-align:left;padding:12px 13px;color:#9aabc0;font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid rgba(156,184,218,.14)}
+.intensity-table td{padding:13px;color:#d9e4ef;border-bottom:1px solid rgba(156,184,218,.08);white-space:nowrap}
+.intensity-table tbody tr:hover{background:rgba(229,157,103,.055)}
+.intensity-table td:nth-child(4){color:#f0bd91;font-variant-numeric:tabular-nums}
+.intensity-panel .forecast-hint{margin-top:13px}
