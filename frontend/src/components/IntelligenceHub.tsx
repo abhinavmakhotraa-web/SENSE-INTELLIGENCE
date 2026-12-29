@@ -21,7 +21,7 @@ export default function IntelligenceHub({ session }: Props) {
   const [investigationStatus, setInvestigationStatus] = useState<"open" | "in_progress" | "resolved">("open");
   const [assigneeId, setAssigneeId] = useState("");
   const [investigationNote, setInvestigationNote] = useState("");
-  const [investigations, setInvestigations] = useState<InvestigationItem[]>([]);
+  const [investigations, setInvestigations] = useState<InvestigationItem[]>([]);\n  const [findings, setFindings] = useState<InvestigationFinding[]>([]);\n  const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
   const [scenarioId, setScenarioId] = useState("");
   const [verificationStart, setVerificationStart] = useState("");
   const [verificationEnd, setVerificationEnd] = useState("");
@@ -38,9 +38,9 @@ export default function IntelligenceHub({ session }: Props) {
         api.dataQuality(session.access_token, organizationId, startDate, endDate),
         api.benchmark(session.access_token, organizationId, resource, startDate, endDate),
         api.investigations(session.access_token, organizationId),
-        api.savingsVerifications(session.access_token, organizationId),
+        api.savingsVerifications(session.access_token, organizationId),\n        api.anomalyFindings(session.access_token, organizationId),\n        api.optimizationScenarios(session.access_token, organizationId),
       ]);
-      setQuality(q); setBenchmark(b); setInvestigations(i.items); setVerifications(s.items);
+      const [q, b, i, s, a, o] = await Promise.all([\n        api.dataQuality(session.access_token, organizationId, startDate, endDate),\n        api.benchmark(session.access_token, organizationId, resource, startDate, endDate),\n        api.investigations(session.access_token, organizationId),\n        api.savingsVerifications(session.access_token, organizationId),\n        api.anomalyFindings(session.access_token, organizationId),\n        api.optimizationScenarios(session.access_token, organizationId),\n      ]);\n      setQuality(q); setBenchmark(b); setInvestigations(i.items); setVerifications(s.items); setFindings(a.items); setScenarios(o.items);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Industrial intelligence data could not be loaded.");
     } finally { setBusy(false); }
@@ -125,22 +125,22 @@ export default function IntelligenceHub({ session }: Props) {
       <section className="chart-card glass-panel">
         <div className="card-heading"><div><span className="section-kicker">HUMAN-IN-THE-LOOP CONTROL</span><h3>Anomaly investigation centre</h3><p>Record the owner, status and investigation notes for an anomaly finding.</p></div><ClipboardCheck size={19}/></div>
         <div className="forecast-fields">
-          <label>Anomaly finding ID<input value={findingId} onChange={e => setFindingId(e.target.value)} placeholder="Paste finding ID from anomaly results"/></label>
+          <label>Anomaly finding<select value={findingId} onChange={e => setFindingId(e.target.value)}><option value="">Select a detected anomaly</option>{findings.map(item => <option key={item.id} value={item.id}>{item.facility_id} · {item.resource_type} · {item.severity} · {new Date(item.observed_at).toLocaleDateString()} · {item.id.slice(0, 8)}</option>)}</select></label>
           <label>Investigation status<select value={investigationStatus} onChange={e => setInvestigationStatus(e.target.value as typeof investigationStatus)}><option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></label>
           <label>Assignee user ID (optional)<input value={assigneeId} onChange={e => setAssigneeId(e.target.value)} placeholder="Organization member ID"/></label>
         </div>
         <label className="intelligence-question">Investigation note<textarea value={investigationNote} onChange={e => setInvestigationNote(e.target.value)} rows={2} maxLength={2000} placeholder="Document evidence, checks performed or corrective action."/></label>
-        <button className="primary-button upload-action" disabled={busy || findingId.trim().length < 36} onClick={() => void saveInvestigation()}><ShieldCheck size={15}/> Save investigation update</button>
+        <button className="primary-button upload-action" disabled={busy || !findingId} onClick={() => void saveInvestigation()}><ShieldCheck size={15}/> Save investigation update</button>
         <div className="investigation-list">{investigations.map(item => <div className="investigation-row" key={item.finding_id}><div><strong>{item.facility_id} · {item.resource_type}</strong><p>{item.note || "No investigation note supplied."}</p><small>{item.severity} · {new Date(item.created_at).toLocaleString()}</small></div><span className="investigation-status">{item.status.replace("_", " ")}</span></div>)}</div>
       </section>
       <section className="chart-card glass-panel">
         <div className="card-heading"><div><span className="section-kicker">POST-ACTION MEASUREMENT</span><h3>Verified savings tracker</h3><p>Compare actual measured consumption with a daily-rate baseline from a saved optimization scenario.</p></div><CheckCircle2 size={19}/></div>
         <div className="forecast-fields">
-          <label>Optimization scenario ID<input value={scenarioId} onChange={e => setScenarioId(e.target.value)} placeholder="Paste saved scenario ID"/></label>
+          <label>Optimization scenario<select value={scenarioId} onChange={e => setScenarioId(e.target.value)}><option value="">Select a saved scenario</option>{scenarios.map(item => <option key={item.id} value={item.id}>{item.facility_id} · {item.resource_type} · {item.start_date} to {item.end_date} · {item.id.slice(0, 8)}</option>)}</select></label>
           <label>Verification start<input type="date" value={verificationStart} onChange={e => setVerificationStart(e.target.value)}/></label>
           <label>Verification end<input type="date" value={verificationEnd} min={verificationStart} onChange={e => setVerificationEnd(e.target.value)}/></label>
         </div>
-        <button className="primary-button upload-action" disabled={busy || scenarioId.trim().length < 36 || !verificationStart || !verificationEnd || verificationStart > verificationEnd} onClick={() => void verify()}><CheckCircle2 size={15}/> Verify measured outcome</button>
+        <button className="primary-button upload-action" disabled={busy || !scenarioId || !verificationStart || !verificationEnd || verificationStart > verificationEnd} onClick={() => void verify()}><CheckCircle2 size={15}/> Verify measured outcome</button>
         <div className="investigation-list">{verifications.map(item => <div className="investigation-row" key={item.id}><div><strong>{item.facility_id} · {item.resource_type}</strong><p>Baseline {fmt(item.baseline_expected_consumption)} {item.unit} · actual {fmt(item.actual_consumption)} {item.unit}</p><small>{item.verification_start} to {item.verification_end} · {item.record_count} records</small></div><span className="investigation-status">{item.measured_difference_vs_baseline > 0 ? <><ArrowDownRight size={13}/> Below baseline</> : <><ArrowUpRight size={13}/> At/above baseline</>}</span></div>)}</div>
         <p className="forecast-hint">This is a measured comparison, not causal proof that a specific intervention generated the difference. Production, operating hours, weather, product mix and tariffs can affect results.</p>
       </section>
