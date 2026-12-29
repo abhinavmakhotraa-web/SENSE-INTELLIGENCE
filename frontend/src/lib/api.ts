@@ -176,6 +176,29 @@ export type FacilityBenchmark = {
 export type AdvisorResponse = { answer: string; evidence: { resource_type: string; unit: string; total_consumption: number; record_count: number }[]; supported: boolean; data_scope: string; suggested_questions?: string[] };
 export type InvestigationItem = { id: string; created_at: string; finding_id: string; status: "open" | "in_progress" | "resolved"; assignee_user_id: string | null; note: string; facility_id: string; resource_type: string; severity: string; observed_at: string };
 export type SavingsVerification = { id: string; created_at: string; scenario_id: string; facility_id: string; resource_type: string; unit: string; verification_start: string; verification_end: string; observed_days: number; record_count: number; baseline_expected_consumption: number; actual_consumption: number; measured_difference_vs_baseline: number; unit_cost: number | null; currency_code: string | null; estimated_cost_difference: number | null; status: string; limitations: string[] };
+
+export type ResourceBudget = {
+  id: string;
+  created_at: string;
+  facility_id: string;
+  resource_type: "electricity" | "water" | "fuel";
+  period_start: string;
+  period_end: string;
+  consumption_budget: number;
+  consumption_unit: string;
+  unit_cost: number | null;
+  currency_code: string | null;
+  actual_consumption: number | null;
+  variance_consumption: number | null;
+  consumption_utilization_pct: number | null;
+  actual_cost: number | null;
+  budget_cost: number | null;
+  variance_cost: number | null;
+  record_count: number;
+  actual_status: "no_measured_data" | "unit_mismatch" | "measured";
+  limitations: string[];
+};
+
 export class ApiError extends Error {
   constructor(message: string, public readonly status: number) {
     super(message);
@@ -214,6 +237,16 @@ export const api = {
 
 
 
+  resourceBudgets: (token: string, organizationId: string, startDate?: string, endDate?: string) => {
+    const params = new URLSearchParams();
+    if (startDate) params.set("start_date", startDate);
+    if (endDate) params.set("end_date", endDate);
+    return request<{ items: ResourceBudget[] }>(`/intelligence/budgets${params.toString() ? "?" + params.toString() : ""}`, {}, token, organizationId);
+  },
+  createResourceBudget: (token: string, organizationId: string, payload: {
+    facility_id: string; resource_type: string; period_start: string; consumption_budget: number;
+    consumption_unit: string; unit_cost: number | null; currency_code: string | null;
+  }) => request<ResourceBudget>("/intelligence/budgets", { method: "POST", body: JSON.stringify(payload) }, token, organizationId),
   estimateCarbon: (token: string, organizationId: string, payload: { resource_type: string; start_date: string; end_date: string; emission_factor_kg_co2e_per_unit: number; emission_factor_source: string }) =>
     request<CarbonEstimate>("/intelligence/carbon-estimate", { method: "POST", body: JSON.stringify(payload) }, token, organizationId),
   organizationMembers: (token: string, organizationId: string) =>
