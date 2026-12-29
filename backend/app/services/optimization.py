@@ -56,11 +56,11 @@ def create_optimization_scenario(
     estimated_cost_saving = (
         estimated_reduction * payload.unit_cost if payload.unit_cost is not None else None
     )
-    assumptions = [
+    roi_pct = ((estimated_cost_saving - payload.implementation_cost) / payload.implementation_cost * 100) if estimated_cost_saving is not None and payload.implementation_cost is not None and payload.implementation_cost > 0 else None\n    payback_days = (payload.implementation_cost / estimated_cost_saving * observed_days) if estimated_cost_saving is not None and estimated_cost_saving > 0 and payload.implementation_cost is not None else None\n    assumptions = [
         "The baseline is the sum of persisted uploaded or user-entered measurements in the selected period.",
         "The reduction percentage is a user-specified scenario assumption, not a model prediction or verified efficiency opportunity.",
         "The scenario assumes the same reporting period and operating context; changes in production, shifts, weather, tariffs, and shutdowns are not modeled.",
-        "Estimated cost savings use the user-entered unit cost and do not include taxes, demand charges, or tariff tiers.",
+        "Estimated cost savings use the user-entered unit cost and do not include taxes, demand charges, or tariff tiers.",\n        "ROI and payback are simple estimates using the entered implementation cost and assuming the scenario saving repeats at the same rate; they are not discounted cash-flow or guaranteed investment returns.",
         "This scenario does not issue control commands or guarantee achievable savings.",
     ]
 
@@ -76,7 +76,7 @@ def create_optimization_scenario(
         "estimated_remaining_consumption": remaining,
         "unit_cost": payload.unit_cost,
         "currency_code": payload.currency_code,
-        "estimated_cost_saving": estimated_cost_saving,
+        "estimated_cost_saving": estimated_cost_saving,\n        "implementation_cost": payload.implementation_cost,\n        "estimated_simple_roi_pct": roi_pct,\n        "estimated_payback_days": payback_days,
         "observed_days": observed_days,
         "record_count": len(records),
         "status": "scenario_only",
