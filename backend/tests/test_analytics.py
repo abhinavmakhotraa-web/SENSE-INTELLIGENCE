@@ -208,3 +208,18 @@ def test_facility_benchmark_only_compares_matching_units(client):
     kwh = [item for item in payload["benchmarks"] if item["consumption_unit"] == "kwh"]
     assert len(kwh) == 2
     assert all(item["peer_count"] == 2 for item in kwh)
+
+
+def test_carbon_estimate_requires_explicit_factor_and_measured_records(client):
+    account, headers = register(client)
+    org_id = account["organizations"][0]["id"]
+    upload(client, headers, org_id, [row(org_id, "carbon-e1", value=250)])
+    response = client.post("/api/v1/intelligence/carbon-estimate", headers=headers, json={
+        "resource_type": "electricity", "start_date": "2026-01-01", "end_date": "2026-01-01",
+        "emission_factor_kg_co2e_per_unit": 0.7, "emission_factor_source": "Documented test factor",
+    })
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["estimated_emissions_kg_co2e"] == pytest.approx(175)
+    assert result["estimated_emissions_tonnes_co2e"] == pytest.approx(0.175)
+    assert result["data_source_scope"] == "uploaded and user-entered measured records"
