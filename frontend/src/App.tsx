@@ -346,7 +346,7 @@ function App() {
     if (!stored) return null;
     try { return JSON.parse(stored) as AuthSession; } catch { sessionStorage.removeItem("sense-intelligence-session"); return null; }
   });
-  const [showAuth, setShowAuth] = useState(false);
+  const [showAuth, setShowAuth] = useState(() => window.location.pathname === "/reset-password");
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   function authenticate(next: AuthSession) {
     if (!next.organizations.length) return;
