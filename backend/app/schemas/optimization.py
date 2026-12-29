@@ -12,6 +12,7 @@ class OptimizationScenarioRequest(BaseModel):
     target_reduction_pct: float = Field(gt=0, le=20)
     unit_cost: float | None = Field(default=None, ge=0)
     currency_code: str | None = Field(default=None, min_length=3, max_length=3)
+    implementation_cost: float | None = Field(default=None, ge=0)
 
     @field_validator("currency_code")
     @classmethod
@@ -39,6 +40,9 @@ class OptimizationScenarioRead(BaseModel):
     unit_cost: float | None
     currency_code: str | None
     estimated_cost_saving: float | None
+    implementation_cost: float | None
+    estimated_simple_roi_pct: float | None
+    estimated_payback_days: float | None
     observed_days: int
     record_count: int
     status: Literal["scenario_only"]
