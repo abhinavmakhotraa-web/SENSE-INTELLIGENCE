@@ -10,9 +10,8 @@ from sqlalchemy.orm import Session
 from app.core.dependencies import get_current_membership, require_roles
 from app.db.session import get_db
 from app.models.analysis import AnalysisRun, AnomalyFinding
-from app.models.consumption import ConsumptionRecord
+from app.models.consumption import ConsumptionRecord, ImportBatch
 from app.models.identity import OrganizationMembership
-from app.schemas.analytics import ResourceIntensityItem
 
 router = APIRouter(prefix="/intelligence", tags=["industrial decision intelligence"])
 
