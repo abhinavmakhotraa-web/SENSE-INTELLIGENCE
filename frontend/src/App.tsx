@@ -210,7 +210,7 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
                 <span className="observatory-kicker"><i/> SENSE / OBSERVATORY <b>01 — CONTROL FIELD</b></span>
                 <h2>Operations, <em>in orbit.</em></h2>
                 <p>One spatial view of the resources shaping your operation.</p>
-                <div className="observatory-status"><span className="observatory-live-dot"/>{loadingSummary ? "SYNCING WORKSPACE" : summaryError ? "CONNECTION ATTENTION" : "WORKSPACE LINK ACTIVE"}<span className="status-divider"/> {summary?.record_count?.toLocaleString() ?? "—"} OBSERVATIONS</div>
+                <div className="observatory-status"><span className="observatory-live-dot"/>{loadingSummary ? "SYNCING WORKSPACE" : summaryError ? "CONNECTION ATTENTION" : "WORKSPACE LINK ACTIVE"}<span className="status-divider"/> {overviewRecordCount.toLocaleString()} {overviewScope.toUpperCase()} OBSERVATIONS</div>
               </div>
               <IndustrialFacilityModel resources={overviewResources} facilityCount={overviewFacilityCount} recordCount={overviewRecordCount} dataScope={overviewScope} onSelectResource={setResource} />
               <div className="observatory-bottomline"><span><i/> SPATIAL ENGINE ONLINE</span><span>RADAR IS A VISUAL INDEX OF STORED RESOURCE CATEGORIES · NOT A LIVE SENSOR FEED</span></div>
@@ -221,7 +221,7 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
               <button onClick={() => setActiveNav("Data management")}>Manage data <ArrowUpRight size={14} /></button>
             </div>
 
-            <section className="section-heading"><div><span className="section-kicker">LIVE PICTURE</span><h2>Resource overview</h2></div><span className="subtle-select"><span className="status-dot" /> {summary?.facility_count ?? 0} facilities</span></section>
+            <section className="section-heading"><div><span className="section-kicker">LIVE PICTURE</span><h2>Resource overview</h2></div><span className="subtle-select"><span className="status-dot" /> {overviewFacilityCount} {overviewScope} facilities</span></section>
 
             <div className="metric-grid">
               {resourceCards.map(({ resource: key, item }, index) => {
@@ -269,7 +269,7 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
             </div>
 
             <section className="bottom-grid">
-              <div className="bottom-card glass-panel"><div className="bottom-icon aqua-icon"><Gauge size={18} /></div><div><span className="section-kicker">DATA READINESS</span><h3>{summary?.record_count ?? 0} observations stored</h3><p>{summary?.latest_record_at ? "Latest observation: " + new Date(summary.latest_record_at).toLocaleString() : "Import historical resource and production data to establish an operational baseline."}</p></div><button onClick={() => setActiveNav("Data management")}>Manage data <ArrowUpRight size={14} /></button></div>
+              <div className="bottom-card glass-panel"><div className="bottom-icon aqua-icon"><Gauge size={18} /></div><div><span className="section-kicker">DATA READINESS</span><h3>{summary?.record_count ?? 0} observations stored</h3><p>{summary?.latest_record_at ? "Latest measured observation: " + new Date(summary.latest_record_at).toLocaleString() : "Import measured historical resource and production data to establish an operational baseline. Simulated starter records remain clearly separated."}</p></div><button onClick={() => setActiveNav("Data management")}>Manage data <ArrowUpRight size={14} /></button></div>
               <div className="bottom-card glass-panel"><div className="bottom-icon violet-icon"><Leaf size={18} /></div><div><span className="section-kicker">OPTIMIZATION</span><h3>Recommendations require validated baselines</h3><p>No savings estimate will be displayed until the underlying data and assumptions can be checked.</p></div><button onClick={() => setActiveNav("Optimization")}>Explore <ArrowUpRight size={14} /></button></div>
             </section>
           </> : <section className="module-placeholder glass-panel"><span className="section-kicker">WORKSPACE MODULE</span><h2>{activeNav}</h2><p>This module is not enabled yet. It will be connected to validated organization data before showing results.</p><button className="primary-button" onClick={() => setActiveNav("Overview")}>Return to overview</button></section>}
