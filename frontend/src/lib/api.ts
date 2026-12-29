@@ -162,7 +162,7 @@ export type FacilityBenchmark = {
 export type AdvisorResponse = { answer: string; evidence: { resource_type: string; unit: string; total_consumption: number; record_count: number }[]; supported: boolean; data_scope: string; suggested_questions?: string[] };
 export type InvestigationItem = { id: string; created_at: string; finding_id: string; status: "open" | "in_progress" | "resolved"; assignee_user_id: string | null; note: string; facility_id: string; resource_type: string; severity: string; observed_at: string };
 export type SavingsVerification = { id: string; created_at: string; scenario_id: string; facility_id: string; resource_type: string; unit: string; verification_start: string; verification_end: string; observed_days: number; record_count: number; baseline_expected_consumption: number; actual_consumption: number; measured_difference_vs_baseline: number; unit_cost: number | null; currency_code: string | null; estimated_cost_difference: number | null; status: string; limitations: string[] };
-\nexport class ApiError extends Error {
+export class ApiError extends Error {
   constructor(message: string, public readonly status: number) {
     super(message);
     this.name = "ApiError";
