@@ -7,6 +7,7 @@ from app.api.auth import router as auth_router
 from app.api.forecasting import router as forecasting_router
 from app.api.health import router as health_router
 from app.api.ingestion import router as ingestion_router
+from app.api.intelligence import router as intelligence_router
 from app.api.optimization import router as optimization_router
 from app.core.config import settings
 
@@ -28,6 +29,7 @@ app.include_router(analytics_router, prefix=settings.api_v1_prefix)
 app.include_router(anomalies_router, prefix=settings.api_v1_prefix)
 app.include_router(forecasting_router, prefix=settings.api_v1_prefix)
 app.include_router(ingestion_router, prefix=settings.api_v1_prefix)
+app.include_router(intelligence_router, prefix=settings.api_v1_prefix)
 app.include_router(optimization_router, prefix=settings.api_v1_prefix)
 
 
