@@ -21,6 +21,16 @@ services:
         sync: false
       - key: PUBLIC_REGISTRATION_ENABLED
         value: "true"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: FRONTEND_URL
+        value: https://sense-intelligence-web.onrender.com
 
   - type: web
     name: sense-intelligence-web
