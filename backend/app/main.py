@@ -10,6 +10,7 @@ from app.api.health import router as health_router
 from app.api.ingestion import router as ingestion_router
 from app.api.intelligence import router as intelligence_router
 from app.api.optimization import router as optimization_router
+from app.api.sample_data import router as sample_data_router
 from app.core.config import settings
 
 app = FastAPI(
@@ -33,6 +34,7 @@ app.include_router(forecasting_router, prefix=settings.api_v1_prefix)
 app.include_router(ingestion_router, prefix=settings.api_v1_prefix)
 app.include_router(intelligence_router, prefix=settings.api_v1_prefix)
 app.include_router(optimization_router, prefix=settings.api_v1_prefix)
+app.include_router(sample_data_router, prefix=settings.api_v1_prefix)
 
 
 @app.get("/", tags=["system"])
