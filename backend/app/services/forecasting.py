@@ -44,34 +44,63 @@ def run_demand_forecast(
     facility_id: str,
     resource_type: str,
     horizon_days: int,
+    production_adjusted: bool = False,
+    include_simulated: bool = False,
 ) -> dict:
+    selected_source = "simulated" if include_simulated else "measured"
+    source_filter = ["simulated"] if include_simulated else ["uploaded", "user_entered"]
     records = list(db.scalars(
         select(ConsumptionRecord)
         .where(
             ConsumptionRecord.organization_id == organization_id,
             ConsumptionRecord.facility_id == facility_id,
             ConsumptionRecord.resource_type == resource_type,
-            ConsumptionRecord.data_source.in_(["uploaded", "user_entered"]),
+            ConsumptionRecord.data_source.in_(source_filter),
         )
         .order_by(ConsumptionRecord.timestamp)
     ).all())
 
     if not records:
-        raise ForecastDataError("No measured records exist for this facility and resource.")
+        raise ForecastDataError(
+            f"No {selected_source} records exist for this facility and resource. "
+            "Import real measurements or explicitly create the starter simulated dataset."
+        )
     units = {record.unit for record in records}
     if len(units) != 1:
-        raise ForecastDataError("The selected history contains multiple units. Normalize units before forecasting.")
+        raise ForecastDataError("The selected history contains multiple consumption units. Normalize units before forecasting.")
     if len(records) > MAX_FORECAST_RECORDS:
         raise ForecastDataError(f"Forecasting is limited to {MAX_FORECAST_RECORDS:,} source records per run.")
 
     frame = pd.DataFrame([
-        {"day": record.timestamp.date(), "value": float(record.consumption_value)}
+        {
+            "day": record.timestamp.date(),
+            "value": float(record.consumption_value),
+            "production": record.production_volume,
+            "production_unit": record.production_unit,
+        }
         for record in records
     ])
-    daily = frame.groupby("day", as_index=False)["value"].sum().sort_values("day")
+
+    production_unit = None
+    if production_adjusted:
+        if frame["production"].isna().any() or (frame["production"].astype(float) <= 0).any():
+            raise ForecastDataError(
+                "Production-adjusted forecasting requires a positive production volume on every selected record."
+            )
+        production_units = set(frame["production_unit"].dropna().astype(str))
+        if len(production_units) != 1 or frame["production_unit"].isna().any():
+            raise ForecastDataError("Production-adjusted forecasting requires one consistent production unit.")
+        production_unit = next(iter(production_units))
+        daily = frame.groupby("day", as_index=False).agg(
+            value=("value", "sum"),
+            production=("production", "sum"),
+        ).sort_values("day")
+        daily["value"] = daily["value"].astype(float) / daily["production"].astype(float)
+    else:
+        daily = frame.groupby("day", as_index=False)["value"].sum().sort_values("day")
+
     observed_days = daily["day"].tolist()
     values = daily["value"].astype(float).tolist()
-
     if len(values) < MIN_DAILY_OBSERVATIONS:
         raise ForecastDataError(
             f"At least {MIN_DAILY_OBSERVATIONS} distinct daily observations are required; found {len(values)}."
@@ -130,37 +159,55 @@ def run_demand_forecast(
         recursive_values.append(prediction)
         days.append(target_day)
         forecast.append({
-            "day": target_day.isoformat(), "predicted_consumption": prediction,
+            "day": target_day.isoformat(),
+            "predicted_consumption": prediction,
             "lower_bound": max(0.0, prediction - interval_radius),
             "upper_bound": prediction + interval_radius,
         })
 
+    output_unit = f"{next(iter(units))}/{production_unit}" if production_adjusted else next(iter(units))
+    limitations = [
+        "The displayed range is an empirical envelope based on the 90th percentile of absolute chronological holdout errors; it is not a statistically calibrated probability interval.",
+        "Forecasts are estimates conditional on historical patterns and do not account for unrecorded shutdowns, tariffs, or planned maintenance.",
+        "Evaluation uses a chronological holdout; performance can change as new operational data arrives.",
+        "Forecasts are not measurements or guaranteed consumption outcomes.",
+    ]
+    if production_adjusted:
+        limitations.extend([
+            "This model forecasts historical resource intensity (consumption per production unit), not absolute future consumption.",
+            "Absolute future consumption requires a separately supplied production plan; no future production volume is assumed.",
+        ])
+    if include_simulated:
+        limitations.append(
+            "This run uses synthetic starter data only. Its metrics and forecast must not be used for real operational, financial, or safety decisions."
+        )
+
+    parameters = {
+        "facility_id": facility_id,
+        "resource_type": resource_type,
+        "unit": output_unit,
+        "consumption_unit": next(iter(units)),
+        "production_adjusted": production_adjusted,
+        "production_unit": production_unit,
+        "data_scope": selected_source,
+        "training_observations": split,
+        "evaluation_observations": holdout_size,
+        "metrics": metrics,
+        "evaluation_method": "Chronological holdout; one-step-ahead predictions using only observations available before each target day.",
+        "forecast_horizon_days": horizon_days,
+        "empirical_90pct_holdout_error_radius": interval_radius,
+        "lag_days": LAG_DAYS,
+        "data_sources": source_filter,
+        "forecast": forecast,
+        "limitations": limitations,
+    }
     run = AnalysisRun(
         organization_id=organization_id,
         analysis_type="demand_forecast",
         model_name=MODEL_NAME,
         model_version=sklearn.__version__,
         status="completed",
-        parameters={
-            "facility_id": facility_id,
-            "resource_type": resource_type,
-            "unit": next(iter(units)),
-            "training_observations": split,
-            "evaluation_observations": holdout_size,
-            "metrics": metrics,
-            "evaluation_method": "Chronological holdout; one-step-ahead predictions using only observations available before each target day.",
-            "forecast_horizon_days": horizon_days,
-            "empirical_90pct_holdout_error_radius": interval_radius,
-            "lag_days": LAG_DAYS,
-            "data_sources": ["uploaded", "user_entered"],
-            "forecast": forecast,
-            "limitations": [
-                "The displayed range is an empirical envelope based on the 90th percentile of absolute chronological holdout errors; it is not a statistically calibrated probability interval.",
-                "Forecasts are estimates conditional on historical patterns and do not account for unrecorded shutdowns, production changes, tariffs, or planned maintenance.",
-                "Evaluation uses a chronological holdout; performance can change as new operational data arrives.",
-                "Forecasts are not measurements or guaranteed consumption outcomes.",
-            ],
-        },
+        parameters=parameters,
         total_records=len(records),
         groups_evaluated=1,
         anomalies_found=0,
@@ -173,16 +220,19 @@ def run_demand_forecast(
         "organization_id": organization_id,
         "resource_type": resource_type,
         "facility_id": facility_id,
-        "unit": next(iter(units)),
+        "unit": output_unit,
+        "production_adjusted": production_adjusted,
+        "production_unit": production_unit,
+        "data_scope": selected_source,
         "model_name": MODEL_NAME,
         "model_version": sklearn.__version__,
         "status": "completed",
         "training_observations": split,
         "evaluation_observations": holdout_size,
         "metrics": metrics,
-        "evaluation_method": run.parameters["evaluation_method"],
+        "evaluation_method": parameters["evaluation_method"],
         "forecast_horizon_days": horizon_days,
-        "forecast": run.parameters["forecast"],
-        "limitations": run.parameters["limitations"],
+        "forecast": forecast,
+        "limitations": limitations,
         "created_at": run.created_at,
     }
