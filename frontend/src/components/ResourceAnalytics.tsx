@@ -120,6 +120,24 @@ export default function ResourceAnalytics({ session }: Props) {
         </div>
         <div className="chart-foot"><span><i className="tiny-dot" /> Measured records only</span><span>{observations} observations</span></div>
       </section>
+      <section className="chart-card glass-panel intensity-panel">
+        <div className="card-heading">
+          <div><span className="section-kicker">PRODUCTION-NORMALIZED PERFORMANCE</span><h3>Resource intensity</h3><p>Consumption per recorded production unit, grouped by facility and department.</p></div>
+        </div>
+        {intensityError && <div className="import-error" role="alert"><AlertCircle size={17} />{intensityError}</div>}
+        {!intensityError && intensity && intensity.items.length === 0 && <div className="chart-empty">No compatible measured records with positive production volume were found in this period.</div>}
+        {intensity && intensity.items.length > 0 && <div className="table-scroll">
+          <table className="intensity-table">
+            <thead><tr><th>Facility</th><th>Department</th><th>Resource</th><th>Consumption / production unit</th><th>Records</th></tr></thead>
+            <tbody>{intensity.items.map((item, index) => <tr key={`${item.facility_id}-${item.department ?? "unassigned"}-${item.resource_type}-${item.consumption_unit}-${item.production_unit}-${index}`}>
+              <td>{item.facility_id}</td><td>{item.department ?? "Unassigned"}</td><td>{item.resource_type}</td>
+              <td>{format(item.consumption_per_production_unit)} {item.consumption_unit} / {item.production_unit}</td><td>{item.record_count}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>}
+        {intensity && <div className="chart-foot"><span><i className="tiny-dot" /> Measured records with production volume only</span><span>{intensity.excluded_records_without_production} excluded without production data</span></div>}
+        <p className="forecast-hint">Comparisons are valid only within matching resource, consumption-unit and production-unit groups. Records without production volume are excluded rather than treated as zero.</p>
+      </section>
     </section>
   );
 }
