@@ -52,6 +52,10 @@ def email_measured_report(
 
     end_day = payload.end_date or datetime.now(timezone.utc).date()
     start_day = payload.start_date or end_day - timedelta(days=29)
+    if start_day > end_day:
+        raise HTTPException(status_code=422, detail="start_date must be on or before end_date.")
+    if (end_day - start_day).days > 366:
+        raise HTTPException(status_code=422, detail="Email report range cannot exceed 367 calendar days.")
     statement = select(ConsumptionRecord).where(
         ConsumptionRecord.organization_id == membership.organization_id,
         ConsumptionRecord.data_source.in_(["uploaded", "user_entered"]),
