@@ -167,7 +167,15 @@ def industrial_advisor(
     membership: OrganizationMembership = Depends(get_current_membership),
     db: Session = Depends(get_db),
 ) -> dict:
-    question = payload.question.lower()
+    from app.services.ai_advisor import generate_grounded_answer
+    from app.services.rate_limit import enforce_auth_rate_limit
+
+    enforce_auth_rate_limit(
+        db, scope="industrial_advisor",
+        identifier=f"{membership.organization_id}:{membership.user_id}",
+        limit=15, window_seconds=60,
+    )
+    question = payload.question.strip()
     base = [
         ConsumptionRecord.organization_id == membership.organization_id,
         ConsumptionRecord.data_source.in_(["uploaded", "user_entered"]),
@@ -179,20 +187,52 @@ def industrial_advisor(
         .where(*base).group_by(ConsumptionRecord.resource_type, ConsumptionRecord.unit)
     ).all()
     if not totals:
-        return {"answer": "There are no measured records in this workspace yet. Import operational data before requesting an evidence-based assessment.", "evidence": [], "supported": True, "data_scope": "measured records only"}
-    evidence = [{"resource_type": row.resource_type, "unit": row.unit, "total_consumption": float(row.total or 0), "record_count": int(row.records)} for row in totals]
-    if any(word in question for word in ["water", "electricity", "fuel", "consumption", "resource", "highest", "most"]):
-        ranked = sorted(evidence, key=lambda item: item["total_consumption"], reverse=True)
-        if any(word in question for word in ["highest", "most", "largest", "where"]):
-            top = ranked[0]
-            answer = f"Among the measured resource totals available, {top['resource_type']} has the largest numeric total ({top['total_consumption']:,.2f} {top['unit']}, {top['record_count']} records). Totals across different resources or units are not directly comparable as costs or efficiency."
-        else:
-            answer = "Measured resource totals by resource and unit: " + "; ".join(f"{item['resource_type']}: {item['total_consumption']:,.2f} {item['unit']} across {item['record_count']} records" for item in evidence) + "."
-        return {"answer": answer, "evidence": evidence, "supported": True, "data_scope": "uploaded and user-entered measured records"}
+        return {
+            "answer": "There are no measured records in this workspace yet. Import operational data before requesting an evidence-based assessment.",
+            "evidence": [], "supported": True, "data_scope": "measured records only",
+            "ai_mode": "not_used", "provider_status": "no_evidence",
+        }
+
+    evidence = [{
+        "resource_type": row.resource_type, "unit": row.unit,
+        "total_consumption": round(float(row.total or 0), 4),
+        "record_count": int(row.records),
+    } for row in totals]
+    ranked = sorted(evidence, key=lambda item: item["total_consumption"], reverse=True)
+    if any(word in question.lower() for word in ["highest", "most", "largest", "where"]):
+        top = ranked[0]
+        fallback_answer = (
+            f"Among the measured resource totals available, {top['resource_type']} has the largest numeric total "
+            f"({top['total_consumption']:,.2f} {top['unit']}, {top['record_count']} records). "
+            "Totals across different resources or units are not directly comparable as costs or efficiency."
+        )
+        supported = True
+    elif any(word in question.lower() for word in ["water", "electricity", "fuel", "consumption", "resource", "total"]):
+        fallback_answer = "Measured resource totals by resource and unit: " + "; ".join(
+            f"{item['resource_type']}: {item['total_consumption']:,.2f} {item['unit']} across {item['record_count']} records"
+            for item in evidence
+        ) + "."
+        supported = True
+    else:
+        fallback_answer = (
+            "I can summarize measured resource totals, but causal explanations and operational recommendations "
+            "need relevant tariff, production, operating-hours, and maintenance context. I will not infer a cause "
+            "from consumption totals alone."
+        )
+        supported = False
+
+    ai_answer, provider_status = generate_grounded_answer(question, evidence)
     return {
-        "answer": "I can currently answer questions about measured resource totals and record coverage. For causal explanations, cost analysis, or recommendations, the workspace needs the relevant tariff, production, operating-hours, and maintenance context. I will not infer a cause from consumption data alone.",
-        "evidence": evidence, "supported": False, "data_scope": "uploaded and user-entered measured records",
-        "suggested_questions": ["Which resource has the largest measured total?", "Show the measured totals for electricity, water and fuel."],
+        "answer": ai_answer or fallback_answer,
+        "evidence": evidence,
+        "supported": supported,
+        "data_scope": "uploaded and user-entered measured records",
+        "ai_mode": "gemini" if ai_answer else "deterministic_fallback",
+        "provider_status": provider_status,
+        "suggested_questions": [] if supported else [
+            "Which resource has the largest measured total?",
+            "Show the measured totals for electricity, water and fuel.",
+        ],
     }
 
 
