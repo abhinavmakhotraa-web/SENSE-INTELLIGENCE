@@ -147,7 +147,10 @@ export type ResourceIntensityReport = {
   items: ResourceIntensityItem[];
 };
 
-export type DataQualityReport = {
+
+export type InvestigationFinding = AnomalyFinding & { investigation_status: "open" | "in_progress" | "resolved"; assignee_user_id: string | null };
+export type ScenarioSummary = { id: string; created_at: string; facility_id: string; resource_type: string; start_date: string; end_date: string; baseline_consumption: number; unit: string; estimated_cost_saving: number | null; currency_code: string | null };
+\nexport type DataQualityReport = {
   start_date: string; end_date: string; total_records: number; measured_records: number;
   simulated_records: number; data_quality_score: number | null;
   checks: { key: string; label: string; affected_records: number; status: string; detail: string }[];
@@ -198,6 +201,11 @@ export const api = {
     request<ConsumptionTrend>(`/analytics/trend?resource_type=${resource}&start_date=${startDate}&end_date=${endDate}`, {}, token, organizationId),
 
 
+
+  anomalyFindings: (token: string, organizationId: string) =>
+    request<{ items: InvestigationFinding[] }>("/intelligence/anomalies", {}, token, organizationId),
+  optimizationScenarios: (token: string, organizationId: string) =>
+    request<{ items: ScenarioSummary[] }>("/intelligence/scenarios", {}, token, organizationId),
   dataQuality: (token: string, organizationId: string, startDate: string, endDate: string) =>
     request<DataQualityReport>(`/intelligence/data-quality?start_date=${startDate}&end_date=${endDate}`, {}, token, organizationId),
   benchmark: (token: string, organizationId: string, resource: string, startDate: string, endDate: string) =>
