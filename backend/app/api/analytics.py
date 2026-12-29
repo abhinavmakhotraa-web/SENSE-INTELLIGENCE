@@ -27,7 +27,7 @@ def get_dashboard_summary(
 ) -> DashboardSummary:
     base = select(ConsumptionRecord).where(
         ConsumptionRecord.organization_id == membership.organization_id,
-        ConsumptionRecord.data_source.in_(["uploaded", "user_entered", "simulated"]),
+        ConsumptionRecord.data_source.in_(["uploaded", "user_entered"]),
     ).subquery()
     totals = db.execute(
         select(
@@ -44,7 +44,7 @@ def get_dashboard_summary(
     facility_count = db.scalar(select(func.count(distinct(base.c.facility_id)))) or 0
     measured_facility_count = db.scalar(select(func.count(distinct(base.c.facility_id))).where(base.c.data_source.in_(["uploaded", "user_entered"]))) or 0
     simulated_facility_count = db.scalar(select(func.count(distinct(base.c.facility_id))).where(base.c.data_source == "simulated")) or 0
-    latest = db.scalar(select(func.max(base.c.timestamp)))
+    latest = db.scalar(select(func.max(base.c.timestamp)).where(base.c.data_source.in_(["uploaded", "user_entered"])))
     resources = [
         ResourceSummary(
             resource_type=row.resource_type,
