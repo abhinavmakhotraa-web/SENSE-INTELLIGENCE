@@ -76,6 +76,9 @@ export type ForecastRun = {
   resource_type: "electricity" | "water" | "fuel";
   facility_id: string;
   unit: string;
+  production_adjusted?: boolean;
+  production_unit?: string | null;
+  data_scope?: "measured" | "simulated";
   model_name: string;
   model_version: string;
   status: "completed";
@@ -277,9 +280,9 @@ export const api = {
   },
   runAnomaly: (token: string, organizationId: string, resource: string | null) =>
     request<AnomalyRun>("/analytics/anomalies/run" + (resource ? "?resource_type=" + encodeURIComponent(resource) : ""), { method: "POST" }, token, organizationId),
-  runForecast: (token: string, organizationId: string, facilityId: string, resource: string, horizonDays: number) =>
+  runForecast: (token: string, organizationId: string, facilityId: string, resource: string, horizonDays: number, productionAdjusted = false, includeSimulated = false) =>
     request<ForecastRun>(
-      `/analytics/forecast/run?facility_id=${encodeURIComponent(facilityId)}&resource_type=${encodeURIComponent(resource)}&horizon_days=${horizonDays}`,
+      `/analytics/forecast/run?facility_id=${encodeURIComponent(facilityId)}&resource_type=${encodeURIComponent(resource)}&horizon_days=${horizonDays}&production_adjusted=${productionAdjusted}&include_simulated=${includeSimulated}`,
       { method: "POST" },
       token,
       organizationId,
