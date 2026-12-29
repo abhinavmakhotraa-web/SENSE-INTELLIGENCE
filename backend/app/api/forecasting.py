@@ -17,6 +17,8 @@ def create_forecast(
     facility_id: str = Query(min_length=1, max_length=100),
     resource_type: str = Query(pattern="^(electricity|water|fuel)$"),
     horizon_days: int = Query(default=7, ge=1, le=30),
+    production_adjusted: bool = Query(default=False),
+    include_simulated: bool = Query(default=False),
     membership: OrganizationMembership = Depends(require_roles("owner", "admin", "analyst")),
     db: Session = Depends(get_db),
 ) -> ForecastRunRead:
@@ -27,6 +29,8 @@ def create_forecast(
             facility_id=facility_id,
             resource_type=resource_type,
             horizon_days=horizon_days,
+            production_adjusted=production_adjusted,
+            include_simulated=include_simulated,
         )
     except ForecastDataError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -54,6 +58,9 @@ def get_forecast(
         resource_type=parameters["resource_type"],
         facility_id=parameters["facility_id"],
         unit=parameters["unit"],
+        production_adjusted=parameters.get("production_adjusted", False),
+        production_unit=parameters.get("production_unit"),
+        data_scope=parameters.get("data_scope", "measured"),
         model_name=run.model_name,
         model_version=run.model_version,
         status="completed",
