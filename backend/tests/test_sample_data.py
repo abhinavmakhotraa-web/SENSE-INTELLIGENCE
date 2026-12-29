@@ -1,12 +1,12 @@
+import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, func, select
+from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
-from app.models.consumption import ConsumptionRecord, ImportBatch
 
 
 @pytest.fixture()
@@ -57,9 +57,6 @@ def test_starter_dataset_is_explicitly_simulated_and_repeat_safe(client):
     assert second.status_code == 201, second.text
     assert second.json()["created"] is False
     assert second.json()["batch_id"] == result["batch_id"]
-
-    db_engine = client.app.dependency_overrides[get_db]
-    assert db_engine is not None
 
 
 def test_starter_dataset_is_organization_scoped(client):
