@@ -86,7 +86,7 @@ def test_forecast_uses_measured_history_evaluates_and_persists_run(client):
     assert result["metrics"]["mae"] >= 0
     assert result["metrics"]["rmse"] >= 0
     assert len(result["forecast"]) == 10
-    assert all(point["predicted_consumption"] >= 0 for point in result["forecast"])
+    assert all(point["predicted_consumption"] >= 0 for point in result["forecast"])\n    assert all(point["lower_bound"] <= point["predicted_consumption"] <= point["upper_bound"] for point in result["forecast"])
 
     saved = client.get(f"/api/v1/analytics/forecast/{result['id']}", headers=headers)
     assert saved.status_code == 200
