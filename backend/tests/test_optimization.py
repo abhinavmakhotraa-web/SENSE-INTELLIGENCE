@@ -114,3 +114,35 @@ def test_scenario_rejects_currency_without_unit_cost(client):
         "currency_code": "INR",
     })
     assert response.status_code == 422
+
+
+def test_savings_verification_compares_post_period_measured_records(client):
+    account, headers = register(client, email="savings@example.com")
+    org_id = account["organizations"][0]["id"]
+    assert upload_history(client, headers, org_id, days=14).status_code == 201
+    scenario_response = client.post("/api/v1/analytics/optimization/scenario", headers=headers, json={
+        "facility_id": "plant-east", "resource_type": "water",
+        "start_date": "2026-03-01", "end_date": "2026-03-14",
+        "target_reduction_pct": 5, "unit_cost": 2, "currency_code": "INR",
+    })
+    assert scenario_response.status_code == 200, scenario_response.text
+    scenario_id = scenario_response.json()["id"]
+    followup = [{
+        "organization_id": org_id, "facility_id": "plant-east", "resource_type": "water",
+        "timestamp": f"2026-03-{day:02d}T10:00:00Z", "consumption_value": 80,
+        "unit": "m3", "source_record_id": f"followup-{day:02d}",
+    } for day in range(15, 22)]
+    content = pd.DataFrame(followup).to_csv(index=False).encode()
+    imported = client.post("/api/v1/imports/consumption", headers=headers, files={"file": ("followup.csv", content, "text/csv")})
+    assert imported.status_code == 201, imported.text
+    verified = client.post("/api/v1/intelligence/savings/verify", headers=headers, json={
+        "scenario_id": scenario_id, "start_date": "2026-03-15", "end_date": "2026-03-21",
+    })
+    assert verified.status_code == 200, verified.text
+    result = verified.json()
+    assert result["actual_consumption"] == 560
+    assert result["baseline_expected_consumption"] == pytest.approx(sum(100 + i for i in range(14)) / 14 * 7)
+    assert result["measured_difference_vs_baseline"] > 0
+    listed = client.get("/api/v1/intelligence/savings", headers=headers)
+    assert listed.status_code == 200
+    assert listed.json()["items"][0]["scenario_id"] == scenario_id
