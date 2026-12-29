@@ -256,7 +256,9 @@ export const api = {
     facility_id: string; resource_type: string; period_start: string; consumption_budget: number;
     consumption_unit: string; unit_cost: number | null; currency_code: string | null;
   }) => request<ResourceBudget>("/intelligence/budgets", { method: "POST", body: JSON.stringify(payload) }, token, organizationId),
-  createStarterDataset: (token: string, organizationId: string) =>\n    request<{ created: boolean; batch_id: string; records_created: number; data_source: "simulated"; message: string; facilities?: string[]; resources?: string[]; date_start?: string; date_end?: string }>("/intelligence/sample-data", { method: "POST" }, token, organizationId),\n  estimateCarbon: (token: string, organizationId: string, payload: { resource_type: string; start_date: string; end_date: string; emission_factor_kg_co2e_per_unit: number; emission_factor_source: string }) =>
+  createStarterDataset: (token: string, organizationId: string) =>
+    request<{ created: boolean; batch_id: string; records_created: number; data_source: "simulated"; message: string; facilities?: string[]; resources?: string[]; date_start?: string; date_end?: string }>("/intelligence/sample-data", { method: "POST" }, token, organizationId),
+  estimateCarbon: (token: string, organizationId: string, payload: { resource_type: string; start_date: string; end_date: string; emission_factor_kg_co2e_per_unit: number; emission_factor_source: string }) =>
     request<CarbonEstimate>("/intelligence/carbon-estimate", { method: "POST", body: JSON.stringify(payload) }, token, organizationId),
   organizationMembers: (token: string, organizationId: string) =>
     request<{ items: OrganizationMember[] }>("/intelligence/members", {}, token, organizationId),
