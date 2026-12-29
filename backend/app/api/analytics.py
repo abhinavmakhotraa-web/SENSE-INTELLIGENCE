@@ -8,7 +8,14 @@ from app.core.dependencies import get_current_membership
 from app.db.session import get_db
 from app.models.consumption import ConsumptionRecord
 from app.models.identity import OrganizationMembership
-from app.schemas.analytics import ConsumptionTrend, DashboardSummary, ResourceSummary, TrendPoint
+from app.schemas.analytics import (
+    ConsumptionTrend,
+    DashboardSummary,
+    ResourceIntensityItem,
+    ResourceIntensityReport,
+    ResourceSummary,
+    TrendPoint,
+)
 
 router = APIRouter(prefix="/analytics", tags=["resource analytics"])
 
@@ -97,3 +104,85 @@ def get_consumption_trend(
         for row in rows
     ]
     return ConsumptionTrend(resource_type=resource_type, unit=unit, start_date=start, end_date=end, points=points)
+
+
+@router.get("/resource-intensity", response_model=ResourceIntensityReport)
+def get_resource_intensity(
+    start_date: date | None = None,
+    end_date: date | None = None,
+    resource_type: str | None = Query(default=None, pattern="^(electricity|water|fuel)$"),
+    facility_id: str | None = Query(default=None, max_length=100),
+    membership: OrganizationMembership = Depends(get_current_membership),
+    db: Session = Depends(get_db),
+) -> ResourceIntensityReport:
+    """Compare resource use against recorded production, using measured records only."""
+    today = datetime.now(timezone.utc).date()
+    end = end_date or today
+    start = start_date or (end - timedelta(days=29))
+    if start > end:
+        raise HTTPException(status_code=422, detail="start_date must be on or before end_date.")
+    if (end - start).days > 366:
+        raise HTTPException(status_code=422, detail="Intensity range cannot exceed 367 calendar days.")
+
+    filters = [
+        ConsumptionRecord.organization_id == membership.organization_id,
+        ConsumptionRecord.data_source.in_(["uploaded", "user_entered"]),
+        ConsumptionRecord.timestamp >= datetime.combine(start, time.min, tzinfo=timezone.utc),
+        ConsumptionRecord.timestamp < datetime.combine(end + timedelta(days=1), time.min, tzinfo=timezone.utc),
+    ]
+    if resource_type:
+        filters.append(ConsumptionRecord.resource_type == resource_type)
+    if facility_id:
+        filters.append(ConsumptionRecord.facility_id == facility_id)
+
+    total_records = int(db.scalar(select(func.count(ConsumptionRecord.id)).where(*filters)) or 0)
+    production_filters = [*filters, ConsumptionRecord.production_volume.is_not(None), ConsumptionRecord.production_volume > 0]
+    production_unit = func.coalesce(ConsumptionRecord.production_unit, "unspecified")
+    department = func.coalesce(ConsumptionRecord.department, "Unassigned")
+    rows = db.execute(
+        select(
+            ConsumptionRecord.facility_id,
+            department.label("department"),
+            ConsumptionRecord.resource_type,
+            ConsumptionRecord.unit,
+            production_unit.label("production_unit"),
+            func.sum(ConsumptionRecord.consumption_value).label("consumption"),
+            func.sum(ConsumptionRecord.production_volume).label("production"),
+            func.count(ConsumptionRecord.id).label("record_count"),
+        )
+        .where(*production_filters)
+        .group_by(
+            ConsumptionRecord.facility_id,
+            department,
+            ConsumptionRecord.resource_type,
+            ConsumptionRecord.unit,
+            production_unit,
+        )
+        .order_by(ConsumptionRecord.facility_id, department, ConsumptionRecord.resource_type)
+    ).all()
+
+    items = []
+    for row in rows:
+        production = float(row.production or 0)
+        consumption = float(row.consumption or 0)
+        if production <= 0:
+            continue
+        items.append(ResourceIntensityItem(
+            facility_id=row.facility_id,
+            department=None if row.department == "Unassigned" else row.department,
+            resource_type=row.resource_type,
+            consumption_unit=row.unit,
+            production_unit=row.production_unit,
+            total_consumption=consumption,
+            total_production=production,
+            consumption_per_production_unit=consumption / production,
+            record_count=int(row.record_count),
+            production_record_count=int(row.record_count),
+        ))
+
+    return ResourceIntensityReport(
+        start_date=start,
+        end_date=end,
+        excluded_records_without_production=max(0, total_records - sum(item.record_count for item in items)),
+        items=items,
+    )
