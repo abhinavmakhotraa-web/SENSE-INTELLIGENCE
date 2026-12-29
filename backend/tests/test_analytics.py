@@ -77,10 +77,13 @@ def test_summary_uses_persisted_real_data_only(client):
     payload = result.json()
     assert payload["data_status"] == "ready"
     assert payload["record_count"] == 3
+    assert payload["measured_record_count"] == 3
+    assert payload["simulated_record_count"] == 0
     assert payload["facility_count"] == 1
     electricity = next(item for item in payload["resources"] if item["resource_type"] == "electricity")
     assert electricity["total_consumption"] == 22
     assert electricity["unit"] == "kwh"
+    assert electricity["data_scope"] == "measured"
 
 
 def test_trend_is_scoped_and_uses_database_records(client):
@@ -223,3 +226,20 @@ def test_carbon_estimate_requires_explicit_factor_and_measured_records(client):
     assert result["estimated_emissions_kg_co2e"] == pytest.approx(175)
     assert result["estimated_emissions_tonnes_co2e"] == pytest.approx(0.175)
     assert result["data_source_scope"] == "uploaded and user-entered measured records"
+
+
+
+def test_summary_labels_starter_data_as_simulated(client):
+    _, headers = register(client)
+    created = client.post("/api/v1/intelligence/sample-data", headers=headers)
+    assert created.status_code == 201, created.text
+
+    response = client.get("/api/v1/analytics/summary", headers=headers)
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["measured_record_count"] == 0
+    assert payload["simulated_record_count"] == 1620
+    assert payload["record_count"] == 1620
+    assert payload["measured_facility_count"] == 0
+    assert payload["simulated_facility_count"] == 3
+    assert all(item["data_scope"] == "simulated" for item in payload["resources"])
