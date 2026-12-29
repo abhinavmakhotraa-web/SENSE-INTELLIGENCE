@@ -14,7 +14,8 @@ export default function IntelligenceHub({ session }: Props) {
   const [resource, setResource] = useState("electricity");
   const [quality, setQuality] = useState<DataQualityReport | null>(null);
   const [benchmark, setBenchmark] = useState<FacilityBenchmark | null>(null);
-  const [findings, setFindings] = useState<InvestigationFinding[]>([]);\n  const [members, setMembers] = useState<OrganizationMember[]>([]);
+  const [findings, setFindings] = useState<InvestigationFinding[]>([]);
+  const [members, setMembers] = useState<OrganizationMember[]>([]);
   const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
   const [investigations, setInvestigations] = useState<InvestigationItem[]>([]);
   const [verifications, setVerifications] = useState<SavingsVerification[]>([]);
