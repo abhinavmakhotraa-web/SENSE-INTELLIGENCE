@@ -208,27 +208,6 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
                 <div className="observatory-status"><span className="observatory-live-dot"/>{loadingSummary ? "SYNCING WORKSPACE" : summaryError ? "CONNECTION ATTENTION" : "WORKSPACE LINK ACTIVE"}<span className="status-divider"/> {summary?.record_count?.toLocaleString() ?? "—"} OBSERVATIONS</div>
               </div>
               <IndustrialFacilityModel resources={summary?.resources ?? []} facilityCount={summary?.facility_count ?? 0} recordCount={summary?.record_count ?? 0} onSelectResource={setResource} />
-              <div className="observatory-panel panel-energy">
-                <span className="float-panel-index">01 / RESOURCE</span><span className="float-panel-indicator"><i/> TRACKED</span>
-                <small>ELECTRICITY</small>
-                <strong>{radarResources[0].item ? formatAmount(radarResources[0].item.total_consumption) : "—"} <em>{radarResources[0].item?.unit ?? "awaiting data"}</em></strong>
-                <span className="float-panel-foot">{radarResources[0].item ? radarResources[0].item.record_count.toLocaleString() + " persisted observations" : "No records in this workspace"}</span>
-                <button onClick={() => setResource("electricity")}>Focus signal <ArrowUpRight size={13}/></button>
-              </div>
-              <div className="observatory-panel panel-water">
-                <span className="float-panel-index">02 / RESOURCE</span><span className="float-panel-indicator"><i/> TRACKED</span>
-                <small>WATER</small>
-                <strong>{radarResources[1].item ? formatAmount(radarResources[1].item.total_consumption) : "—"} <em>{radarResources[1].item?.unit ?? "awaiting data"}</em></strong>
-                <span className="float-panel-foot">{radarResources[1].item ? radarResources[1].item.record_count.toLocaleString() + " persisted observations" : "No records in this workspace"}</span>
-                <button onClick={() => setResource("water")}>Focus signal <ArrowUpRight size={13}/></button>
-              </div>
-              <div className="observatory-panel panel-fuel">
-                <span className="float-panel-index">03 / RESOURCE</span><span className="float-panel-indicator"><i/> TRACKED</span>
-                <small>FUEL</small>
-                <strong>{radarResources[2].item ? formatAmount(radarResources[2].item.total_consumption) : "—"} <em>{radarResources[2].item?.unit ?? "awaiting data"}</em></strong>
-                <span className="float-panel-foot">{radarResources[2].item ? radarResources[2].item.record_count.toLocaleString() + " persisted observations" : "No records in this workspace"}</span>
-                <button onClick={() => setResource("fuel")}>Focus signal <ArrowUpRight size={13}/></button>
-              </div>
               <div className="observatory-bottomline"><span><i/> SPATIAL ENGINE ONLINE</span><span>RADAR IS A VISUAL INDEX OF STORED RESOURCE CATEGORIES · NOT A LIVE SENSOR FEED</span></div>
             </section>
             <div className={"notice-strip reveal reveal-2 " + (summary?.data_status === "ready" ? "notice-ready" : "")}>
