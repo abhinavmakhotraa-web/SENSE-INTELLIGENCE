@@ -150,7 +150,7 @@ export type ResourceIntensityReport = {
 
 export type InvestigationFinding = AnomalyFinding & { investigation_status: "open" | "in_progress" | "resolved"; assignee_user_id: string | null };
 export type ScenarioSummary = { id: string; created_at: string; facility_id: string; resource_type: string; start_date: string; end_date: string; baseline_consumption: number; unit: string; estimated_cost_saving: number | null; currency_code: string | null };
-\nexport type DataQualityReport = {
+export type DataQualityReport = {
   start_date: string; end_date: string; total_records: number; measured_records: number;
   simulated_records: number; data_quality_score: number | null;
   checks: { key: string; label: string; affected_records: number; status: string; detail: string }[];
