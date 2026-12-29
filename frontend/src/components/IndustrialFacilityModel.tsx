@@ -7,7 +7,7 @@ type Props = {
   resources: ResourceSummary[];
   facilityCount: number;
   recordCount: number;
-  dataScope: "measured" | "simulated";
+  dataScope: "measured" | "simulated" | "empty";
   onSelectResource: (resource: Resource) => void;
 };
 
@@ -30,7 +30,7 @@ export default function IndustrialFacilityModel({ resources, facilityCount, reco
 
   return (
     <div className="facility-visual" aria-label="Illustrated industrial facility with resource information panels">
-      <div className="facility-visual-topline"><span><i /> FACILITY SYSTEM MAP</span><span>{dataScope === "simulated" ? "SIMULATED SAMPLE / NOT OPERATIONAL DATA" : "MEASURED HISTORY / NOT A LIVE SENSOR FEED"}</span></div>
+      <div className="facility-visual-topline"><span><i /> FACILITY SYSTEM MAP</span><span>{dataScope === "simulated" ? "SIMULATED SAMPLE / NOT OPERATIONAL DATA" : dataScope === "measured" ? "MEASURED HISTORY / NOT A LIVE SENSOR FEED" : "NO DATA / AWAITING IMPORT"}</span></div>
       <div className="facility-scene">
         <div className="facility-grid-floor" aria-hidden="true" />
         <svg className="facility-blueprint" viewBox="0 0 760 430" role="img" aria-label="Isometric illustration of an industrial facility with production halls, storage tanks, chimneys and connected utility pipelines">
