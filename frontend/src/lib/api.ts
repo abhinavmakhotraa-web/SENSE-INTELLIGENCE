@@ -150,6 +150,13 @@ export type ResourceIntensityReport = {
 
 export type InvestigationFinding = AnomalyFinding & { investigation_status: "open" | "in_progress" | "resolved"; assignee_user_id: string | null };
 export type ScenarioSummary = { id: string; created_at: string; facility_id: string; resource_type: string; start_date: string; end_date: string; baseline_consumption: number; unit: string; estimated_cost_saving: number | null; currency_code: string | null };
+
+export type CarbonEstimate = {
+  id: string; created_at: string; resource_type: string; start_date: string; end_date: string;
+  consumption_total: number; consumption_unit: string; emission_factor_kg_co2e_per_unit: number;
+  emission_factor_source: string; estimated_emissions_kg_co2e: number;
+  estimated_emissions_tonnes_co2e: number; record_count: number; data_source_scope: string; limitations: string[];
+};
 export type DataQualityReport = {
   start_date: string; end_date: string; total_records: number; measured_records: number;
   simulated_records: number; data_quality_score: number | null;
@@ -202,6 +209,9 @@ export const api = {
 
 
 
+
+  estimateCarbon: (token: string, organizationId: string, payload: { resource_type: string; start_date: string; end_date: string; emission_factor_kg_co2e_per_unit: number; emission_factor_source: string }) =>
+    request<CarbonEstimate>("/intelligence/carbon-estimate", { method: "POST", body: JSON.stringify(payload) }, token, organizationId),
   anomalyFindings: (token: string, organizationId: string) =>
     request<{ items: InvestigationFinding[] }>("/intelligence/anomalies", {}, token, organizationId),
   optimizationScenarios: (token: string, organizationId: string) =>
