@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { AlertCircle, Download, FileSpreadsheet, RefreshCw } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertCircle, Download, FileSpreadsheet, RefreshCw, Send } from "lucide-react";
 import { api } from "../lib/api";
-import type { AuthSession, ConsumptionRecord } from "../lib/api";
+import type { AuthSession, ConsumptionRecord, OrganizationMember } from "../lib/api";
 
 type Props = { session: AuthSession };
 const MAX_EXPORT_ROWS = 50_000;
@@ -20,6 +20,39 @@ export default function Reports({ session }: Props) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [members, setMembers] = useState<OrganizationMember[]>([]);
+  const [recipientId, setRecipientId] = useState(session.user_id);
+
+  useEffect(() => {
+    if (!organizationId) return;
+    api.organizationMembers(session.access_token, organizationId)
+      .then(result => setMembers(result.items))
+      .catch(() => setMembers([]));
+  }, [organizationId, session.access_token]);
+
+  async function sendEmailReport() {
+    if (!organizationId || !recipientId) return;
+    if (startDate && endDate && startDate > endDate) {
+      setError("Start date must be on or before end date.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const result = await api.emailMeasuredReport(session.access_token, organizationId, {
+        recipient_user_id: recipientId,
+        start_date: startDate || null,
+        end_date: endDate || null,
+        resource_type: resource || null,
+      });
+      setMessage(`Sent ${result.record_count.toLocaleString()} measured records to ${result.recipient}.`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Email report could not be sent.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function exportRecords() {
     if (!organizationId) return;
@@ -82,7 +115,10 @@ export default function Reports({ session }: Props) {
           <label>End date<input type="date" value={endDate} min={startDate || undefined} onChange={event => setEndDate(event.target.value)} /></label>
         </div>
         <p className="forecast-hint">The export is limited to 50,000 records per request. For larger datasets, narrow the date range or resource filter.</p>
+        <label className="report-recipient">Email report to an organization member<select value={recipientId} onChange={event=>setRecipientId(event.target.value)}><option value="">Select recipient</option>{members.map(member=><option key={member.user_id} value={member.user_id}>{member.full_name} · {member.email}</option>)}</select></label>
+        <p className="forecast-hint">Email delivery uses Brevo. Only active members of this organization can receive reports. Email reports include measured records only and exclude simulated data.</p>
         <button className="primary-button upload-action" disabled={busy} onClick={exportRecords}>{busy ? <><RefreshCw size={15} className="spin" /> Preparing CSV...</> : <><Download size={15} /> Export CSV</>}</button>
+        <button className="primary-button upload-action" disabled={busy||!recipientId} onClick={sendEmailReport}>{busy ? <><RefreshCw size={15} className="spin" /> Sending report...</> : <><Send size={15} /> Email measured report</>}</button>
         {error && <div className="import-error" role="alert"><AlertCircle size={17} />{error}</div>}
         {message && <div className="import-result" role="status">{message}</div>}
       </div>
