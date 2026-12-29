@@ -16,7 +16,9 @@ export default function Forecasting({ session }: Props) {
   const organizationId = session.organizations[0]?.id;
   const [facilityId, setFacilityId] = useState("");
   const [resource, setResource] = useState<"electricity" | "water" | "fuel">("electricity");
-  const [horizon, setHorizon] = useState(7);\n  const [unitCost, setUnitCost] = useState("");\n  const [currency, setCurrency] = useState("INR");
+  const [horizon, setHorizon] = useState(7);
+  const [unitCost, setUnitCost] = useState("");
+  const [currency, setCurrency] = useState("INR");
   const [run, setRun] = useState<ForecastRun | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -44,7 +46,9 @@ export default function Forecasting({ session }: Props) {
 
   const chartData = run?.forecast.map(point => ({
     day: new Date(point.day + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }),
-    predicted: point.predicted_consumption,\n    lower: point.lower_bound,\n    upper: point.upper_bound,
+    predicted: point.predicted_consumption,
+    lower: point.lower_bound,
+    upper: point.upper_bound,
   })) ?? [];
 
   return (
@@ -61,14 +65,17 @@ export default function Forecasting({ session }: Props) {
         <div className="forecast-fields">
           <label>Facility ID<input value={facilityId} onChange={event => setFacilityId(event.target.value)} placeholder="Exact facility ID from imported data" /></label>
           <label>Resource<select value={resource} onChange={event => setResource(event.target.value as typeof resource)}><option value="electricity">Electricity</option><option value="water">Water</option><option value="fuel">Fuel</option></select></label>
-          <label>Forecast horizon<select value={horizon} onChange={event => setHorizon(Number(event.target.value))}>{[7, 14, 21, 30].map(days => <option key={days} value={days}>{days} days</option>)}</select></label>\n          <label>Cost per unit (optional)<input type="number" min="0" step="any" value={unitCost} onChange={event => setUnitCost(event.target.value)} placeholder="Your tariff / unit"/></label>\n          {unitCost.trim() && <label>Currency code<input maxLength={3} value={currency} onChange={event => setCurrency(event.target.value.toUpperCase())}/></label>}
+          <label>Forecast horizon<select value={horizon} onChange={event => setHorizon(Number(event.target.value))}>{[7, 14, 21, 30].map(days => <option key={days} value={days}>{days} days</option>)}</select></label>
+          <label>Cost per unit (optional)<input type="number" min="0" step="any" value={unitCost} onChange={event => setUnitCost(event.target.value)} placeholder="Your tariff / unit"/></label>
+          {unitCost.trim() && <label>Currency code<input maxLength={3} value={currency} onChange={event => setCurrency(event.target.value.toUpperCase())}/></label>}
         </div>
         <p className="forecast-hint">Requires at least 45 consecutive daily observations in one unit. Missing days and mixed units are rejected rather than silently imputed or combined.</p>
         <button className="primary-button upload-action" disabled={busy || !facilityId.trim()} onClick={generateForecast}>{busy ? <><RefreshCw size={15} className="spin" /> Evaluating history...</> : <><TrendingUp size={16} /> Generate forecast</>}</button>
         {error && <div className="import-error" role="alert"><AlertCircle size={17} />{error}</div>}
       </div>
       {run && <>
-        <div className="forecast-metrics">\n          {unitCost.trim() && Number.isFinite(Number(unitCost)) && Number(unitCost) >= 0 && <div className="metric-card glass-panel"><span className="metric-label">Estimated forecast cost</span><div className="metric-value">{amount(run.forecast.reduce((sum, point) => sum + point.predicted_consumption, 0) * Number(unitCost))}<small>{currency}</small></div><div className="metric-foot">User-entered unit cost · {run.forecast_horizon_days} days</div></div>}
+        <div className="forecast-metrics">
+          {unitCost.trim() && Number.isFinite(Number(unitCost)) && Number(unitCost) >= 0 && <div className="metric-card glass-panel"><span className="metric-label">Estimated forecast cost</span><div className="metric-value">{amount(run.forecast.reduce((sum, point) => sum + point.predicted_consumption, 0) * Number(unitCost))}<small>{currency}</small></div><div className="metric-foot">User-entered unit cost · {run.forecast_horizon_days} days</div></div>}
           <div className="metric-card glass-panel"><span className="metric-label">Mean absolute error</span><div className="metric-value">{amount(run.metrics.mae)}<small>{run.unit}</small></div><div className="metric-foot">Chronological holdout</div></div>
           <div className="metric-card glass-panel"><span className="metric-label">Root mean squared error</span><div className="metric-value">{amount(run.metrics.rmse)}<small>{run.unit}</small></div><div className="metric-foot">Chronological holdout</div></div>
           <div className="metric-card glass-panel"><span className="metric-label">R² score</span><div className="metric-value">{run.metrics.r2 === null ? "N/A" : run.metrics.r2.toFixed(3)}</div><div className="metric-foot">Evaluation fit, not a guarantee</div></div>
@@ -83,7 +90,9 @@ export default function Forecasting({ session }: Props) {
               <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#9eb18e", fontSize: 11 }} dy={12} />
               <YAxis axisLine={false} tickLine={false} tick={{ fill: "#9eb18e", fontSize: 11 }} />
               <Tooltip contentStyle={{ background: "#101810", border: "1px solid rgba(200,255,0,.22)", borderRadius: 12, color: "#efffe8" }} formatter={(value) => [amount(Number(value)), run.unit]} />
-              <Area type="monotone" dataKey="predicted" name="Forecast" stroke="#c8ff00" strokeWidth={2.5} fill="url(#forecastGradient)" />\n              <Line type="monotone" dataKey="lower" name="Empirical lower envelope" stroke="#8fa98a" strokeDasharray="4 4" dot={false} strokeWidth={1.2}/>\n              <Line type="monotone" dataKey="upper" name="Empirical upper envelope" stroke="#8fa98a" strokeDasharray="4 4" dot={false} strokeWidth={1.2}/>
+              <Area type="monotone" dataKey="predicted" name="Forecast" stroke="#c8ff00" strokeWidth={2.5} fill="url(#forecastGradient)" />
+              <Line type="monotone" dataKey="lower" name="Empirical lower envelope" stroke="#8fa98a" strokeDasharray="4 4" dot={false} strokeWidth={1.2}/>
+              <Line type="monotone" dataKey="upper" name="Empirical upper envelope" stroke="#8fa98a" strokeDasharray="4 4" dot={false} strokeWidth={1.2}/>
             </AreaChart></ResponsiveContainer>
           </div>
           <div className="chart-foot"><span><i className="tiny-dot" /> Forecast values, not measurements</span><span>Saved analysis · {new Date(run.created_at).toLocaleString()}</span></div>
