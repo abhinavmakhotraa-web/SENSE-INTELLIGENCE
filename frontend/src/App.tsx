@@ -161,7 +161,6 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
     if (entries.length === 0) resourceCards.push({ resource: key, item: null });
     else entries.forEach(item => resourceCards.push({ resource: key, item }));
   });
-  const radarResources = (["electricity", "water", "fuel"] as Resource[]).map(key => ({ resource: key, item: resourceCards.find(entry => entry.resource === key)?.item ?? null }));
 
   return (
     <div className="app-shell">
