@@ -23,7 +23,7 @@ def test_advisor_sends_only_bounded_evidence_to_gemini(monkeypatch):
             return None
 
         def json(self):
-            return {"candidates": [{"content": {"parts": [{"text": "Measured electricity total is 120 kWh."}]}}]}
+            return {"output_text": "Measured electricity total is 120 kWh."}
 
     def fake_post(url, **kwargs):
         captured["url"] = url
@@ -38,8 +38,10 @@ def test_advisor_sends_only_bounded_evidence_to_gemini(monkeypatch):
     assert status == "configured"
     assert answer == "Measured electricity total is 120 kWh."
     assert captured["headers"] == {"x-goog-api-key": "test-key"}
-    assert captured["json"]["generationConfig"]["maxOutputTokens"] == 650
-    assert "120.0" in captured["json"]["contents"][0]["parts"][0]["text"]
+    assert captured["json"]["model"] == "gemini-test-flash"
+    assert captured["json"]["store"] is False
+    assert captured["json"]["generation_config"]["max_output_tokens"] == 650
+    assert "120.0" in captured["json"]["input"]
 
 
 def test_advisor_falls_back_when_provider_is_unavailable(monkeypatch):
