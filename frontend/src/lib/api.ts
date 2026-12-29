@@ -232,6 +232,8 @@ export const api = {
     request<{ message: string }>("/auth/password-reset/request", { method: "POST", body: JSON.stringify({ email }) }),
   confirmPasswordReset: (token: string, newPassword: string) =>
     request<{ message: string }>("/auth/password-reset/confirm", { method: "POST", body: JSON.stringify({ token, new_password: newPassword }) }),
+  emailMeasuredReport: (token: string, organizationId: string, payload: { recipient_user_id: string; start_date: string | null; end_date: string | null; resource_type: string | null }) =>
+    request<{ sent: boolean; recipient: string; record_count: number; start_date: string; end_date: string; data_scope: string; limitations: string[] }>("/reports/email", { method: "POST", body: JSON.stringify(payload) }, token, organizationId),
   register: (payload: { full_name: string; email: string; password: string; organization_name: string }) =>
     request<AuthSession>("/auth/register", { method: "POST", body: JSON.stringify(payload) }),
   login: (payload: { email: string; password: string }) =>
