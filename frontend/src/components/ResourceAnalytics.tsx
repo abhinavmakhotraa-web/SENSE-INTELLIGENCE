@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Activity, AlertCircle, CalendarRange, RefreshCw } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "../lib/api";
-import type { AuthSession, ConsumptionTrend } from "../lib/api";
+import type { AuthSession, ConsumptionTrend, ResourceIntensityReport } from "../lib/api";
 
 type Props = { session: AuthSession };
 type Resource = "electricity" | "water" | "fuel";
@@ -19,7 +19,7 @@ export default function ResourceAnalytics({ session }: Props) {
   const [resource, setResource] = useState<Resource>("electricity");
   const [endDate, setEndDate] = useState("");
   const [startDate, setStartDate] = useState("");
-  const [trend, setTrend] = useState<ConsumptionTrend | null>(null);
+  const [trend, setTrend] = useState<ConsumptionTrend | null>(null);\n  const [intensity, setIntensity] = useState<ResourceIntensityReport | null>(null);\n  const [intensityError, setIntensityError] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -59,6 +59,25 @@ export default function ResourceAnalytics({ session }: Props) {
   useEffect(() => {
     if (startDate && endDate) void load();
   }, [resource, startDate, endDate, session.access_token, organizationId]);
+
+  useEffect(() => {
+    if (!organizationId || !startDate || !endDate) return;
+    let active = true;
+    api.resourceIntensity(session.access_token, organizationId, startDate, endDate, resource)
+      .then(result => {
+        if (active) {
+          setIntensity(result);
+          setIntensityError("");
+        }
+      })
+      .catch(reason => {
+        if (active) {
+          setIntensity(null);
+          setIntensityError(reason instanceof Error ? reason.message : "Production-normalized metrics could not be loaded.");
+        }
+      });
+    return () => { active = false; };
+  }, [session.access_token, organizationId, resource, startDate, endDate]);
 
   const chartData = trend?.points.map(point => ({
     day: new Date(point.day + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" }),
