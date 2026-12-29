@@ -1153,3 +1153,36 @@ body:before{
 .investigation-row small{font-size:9px;color:#7e90a3}
 .investigation-status{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;padding:6px 9px;border-radius:999px;background:rgba(230,166,110,.09);color:#e9bd96;font-size:9px;text-transform:uppercase;letter-spacing:.06em}
 @media(max-width:700px){.investigation-row{align-items:flex-start;flex-direction:column}.intelligence-check{gap:9px}.intelligence-check>b{font-size:11px}}
+
+
+/* Forecast mode controls and account recovery feedback */
+.forecast-mode-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin: 10px 0 4px;
+}
+.forecast-mode-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text-secondary, #9aa9b7);
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+.forecast-mode-toggle input {
+  width: 15px;
+  height: 15px;
+  accent-color: #d98b3b;
+}
+.auth-success {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid rgba(100, 180, 130, .28);
+  border-radius: 12px;
+  background: rgba(70, 145, 100, .09);
+  color: #a8d9b5;
+  font-size: 12px;
+  line-height: 1.55;
+}
