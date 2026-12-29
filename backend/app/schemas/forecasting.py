@@ -9,6 +9,8 @@ ResourceType = Literal["electricity", "water", "fuel"]
 class ForecastPoint(BaseModel):
     day: date
     predicted_consumption: float
+    lower_bound: float
+    upper_bound: float
 
 
 class ForecastRunRead(BaseModel):
