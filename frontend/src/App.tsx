@@ -157,9 +157,13 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
     records: point.record_count,
   })), [trend]);
   const todayLabel = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const overviewScope: "measured" | "simulated" = (summary?.measured_record_count ?? 0) > 0 ? "measured" : "simulated";
+  const overviewResources = (summary?.resources ?? []).filter(item => item.data_scope === overviewScope);
+  const overviewFacilityCount = overviewScope === "measured" ? (summary?.measured_facility_count ?? 0) : (summary?.simulated_facility_count ?? 0);
+  const overviewRecordCount = overviewScope === "measured" ? (summary?.measured_record_count ?? 0) : (summary?.simulated_record_count ?? 0);
   const resourceCards: { resource: Resource; item: ResourceSummary | null }[] = [];
   (Object.keys(resourceMeta) as Resource[]).forEach(key => {
-    const entries = getResourceSummary(summary?.resources ?? [], key);
+    const entries = getResourceSummary(overviewResources, key);
     if (entries.length === 0) resourceCards.push({ resource: key, item: null });
     else entries.forEach(item => resourceCards.push({ resource: key, item }));
   });
@@ -208,12 +212,12 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
                 <p>One spatial view of the resources shaping your operation.</p>
                 <div className="observatory-status"><span className="observatory-live-dot"/>{loadingSummary ? "SYNCING WORKSPACE" : summaryError ? "CONNECTION ATTENTION" : "WORKSPACE LINK ACTIVE"}<span className="status-divider"/> {summary?.record_count?.toLocaleString() ?? "—"} OBSERVATIONS</div>
               </div>
-              <IndustrialFacilityModel resources={summary?.resources ?? []} facilityCount={summary?.facility_count ?? 0} recordCount={summary?.record_count ?? 0} onSelectResource={setResource} />
+              <IndustrialFacilityModel resources={overviewResources} facilityCount={overviewFacilityCount} recordCount={overviewRecordCount} dataScope={overviewScope} onSelectResource={setResource} />
               <div className="observatory-bottomline"><span><i/> SPATIAL ENGINE ONLINE</span><span>RADAR IS A VISUAL INDEX OF STORED RESOURCE CATEGORIES · NOT A LIVE SENSOR FEED</span></div>
             </section>
             <div className={"notice-strip reveal reveal-2 " + (summary?.data_status === "ready" ? "notice-ready" : "")}>
               <div className="notice-icon"><Sparkles size={15} /></div>
-              <p>{summaryError ? <><strong>Workspace data unavailable</strong> · {summaryError}</> : loadingSummary ? <><strong>Loading operational data</strong> · Connecting to the secured workspace API.</> : summary?.data_status === "empty" ? <><strong>No operational records yet</strong> · Import measured CSV or Excel data to populate the dashboard.</> : <><strong>Live operational data</strong> · Metrics below are calculated from persisted uploaded or user-entered records.</>}</p>
+              <p>{summaryError ? <><strong>Workspace data unavailable</strong> · {summaryError}</> : loadingSummary ? <><strong>Loading workspace data</strong> · Connecting to the secured workspace API.</> : summary?.data_status === "empty" ? <><strong>No operational records yet</strong> · Import measured CSV or Excel data to populate the dashboard.</> : (summary?.measured_record_count ?? 0) > 0 && (summary?.simulated_record_count ?? 0) > 0 ? <><strong>Measured and simulated records</strong> · Resource panels distinguish historical measurements from sample data; only measured records are used for operational analysis.</> : (summary?.measured_record_count ?? 0) > 0 ? <><strong>Measured historical records</strong> · Calculated from uploaded or user-entered observations; this is not a live sensor feed.</> : <><strong>Simulated starter dataset</strong> · These sample records are for exploring the application and are not real operational measurements.</>}</p>
               <button onClick={() => setActiveNav("Data management")}>Manage data <ArrowUpRight size={14} /></button>
             </div>
 
@@ -225,9 +229,9 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
                 const Icon = meta.icon;
                 return <button key={key + "-" + (item?.unit ?? "empty")} className={"metric-card glass-panel reveal reveal-" + Math.min(index + 3, 7) + (resource === key ? " metric-selected" : "")} onClick={() => setResource(key)}>
                   <div className="metric-top"><span className={"metric-icon " + meta.color}><Icon size={18} /></span><span className="metric-menu"><MoreHorizontal size={18} /></span></div>
-                  <span className="metric-label">{meta.label} consumption</span>
+                  <span className="metric-label">{meta.label} {item?.data_scope === "simulated" ? "sample" : "measured"}</span>
                   <div className="metric-value">{item ? formatAmount(item.total_consumption) : "—"}<small>{item?.unit ?? "No data"}</small></div>
-                  <div className="metric-foot"><span>{item ? item.record_count.toLocaleString() + " records" : "Awaiting imported records"}</span><span>Persisted data</span></div>
+                  <div className="metric-foot"><span>{item ? item.record_count.toLocaleString() + " records" : "Awaiting imported records"}</span><span>{item?.data_scope === "simulated" ? "Simulated sample" : item ? "Measured records" : "No data"}</span></div>
                   <div className={"metric-glow " + meta.color} />
                 </button>;
               })}
