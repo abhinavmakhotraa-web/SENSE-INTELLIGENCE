@@ -40,9 +40,9 @@ class OptimizationScenarioRead(BaseModel):
     unit_cost: float | None
     currency_code: str | None
     estimated_cost_saving: float | None
-    implementation_cost: float | None
-    estimated_simple_roi_pct: float | None
-    estimated_payback_days: float | None
+    implementation_cost: float | None = None
+    estimated_simple_roi_pct: float | None = None
+    estimated_payback_days: float | None = None
     observed_days: int
     record_count: int
     status: Literal["scenario_only"]
