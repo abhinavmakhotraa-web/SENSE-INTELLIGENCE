@@ -148,6 +148,7 @@ export type ResourceIntensityReport = {
 };
 
 
+export type OrganizationMember = { user_id: string; full_name: string; email: string; role: string };
 export type InvestigationFinding = AnomalyFinding & { investigation_status: "open" | "in_progress" | "resolved"; assignee_user_id: string | null };
 export type ScenarioSummary = { id: string; created_at: string; facility_id: string; resource_type: string; start_date: string; end_date: string; baseline_consumption: number; unit: string; estimated_cost_saving: number | null; currency_code: string | null };
 
@@ -212,6 +213,8 @@ export const api = {
 
   estimateCarbon: (token: string, organizationId: string, payload: { resource_type: string; start_date: string; end_date: string; emission_factor_kg_co2e_per_unit: number; emission_factor_source: string }) =>
     request<CarbonEstimate>("/intelligence/carbon-estimate", { method: "POST", body: JSON.stringify(payload) }, token, organizationId),
+  organizationMembers: (token: string, organizationId: string) =>
+    request<{ items: OrganizationMember[] }>("/intelligence/members", {}, token, organizationId),
   anomalyFindings: (token: string, organizationId: string) =>
     request<{ items: InvestigationFinding[] }>("/intelligence/anomalies", {}, token, organizationId),
   optimizationScenarios: (token: string, organizationId: string) =>
