@@ -13,8 +13,11 @@ class Settings(BaseSettings):
     jwt_issuer: str = "sense-intelligence"
     access_token_expire_minutes: int = 30
     cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173"]
-    resend_api_key: str = ""
-    email_from: str = "onboarding@resend.dev"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.8-flash"
+    ai_request_timeout_seconds: int = 15
+    brevo_api_key: str = ""
+    email_from: str = "SENSE INTELLIGENCE <no-reply@example.com>"
     frontend_url: str = "http://localhost:5173"
     public_registration_enabled: bool = True
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
