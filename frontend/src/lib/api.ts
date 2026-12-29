@@ -84,7 +84,7 @@ export type ForecastRun = {
   metrics: { mae: number; rmse: number; r2: number | null };
   evaluation_method: string;
   forecast_horizon_days: number;
-  forecast: { day: string; predicted_consumption: number }[];
+  forecast: { day: string; predicted_consumption: number; lower_bound: number; upper_bound: number }[];
   limitations: string[];
   created_at: string;
 };
