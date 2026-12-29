@@ -91,12 +91,12 @@ export default function Forecasting({ session }: Props) {
           <div className="chart-legend"><span className="legend-mark" /> {run.production_adjusted ? "Predicted resource intensity and empirical holdout-error envelope" : "Predicted consumption and empirical holdout-error envelope"} <span className="legend-unit">· {run.unit}</span></div>
           <div className="chart-wrap">
             <ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
-              <defs><linearGradient id="forecastGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#d9824b" stopOpacity={0.3} /><stop offset="95%" stopColor="#d9824b" stopOpacity={0} /></linearGradient></defs>
-              <CartesianGrid stroke="rgba(91,106,121,0.13)" vertical={false} />
-              <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#89939d", fontSize: 11 }} dy={12} />
-              <YAxis axisLine={false} tickLine={false} tick={{ fill: "#89939d", fontSize: 11 }} />
-              <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid rgba(91,106,121,.16)", borderRadius: 12, color: "#35404b" }} formatter={(value) => [amount(Number(value)), run.unit]} />
-              <Area type="monotone" dataKey="predicted" name="Forecast" stroke="#d9824b" strokeWidth={2.5} fill="url(#forecastGradient)" />
+              <defs><linearGradient id="forecastGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#c8ff00" stopOpacity={0.3} /><stop offset="95%" stopColor="#c8ff00" stopOpacity={0} /></linearGradient></defs>
+              <CartesianGrid stroke="rgba(200,255,0,0.14)" vertical={false} />
+              <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fill: "#9eb18e", fontSize: 11 }} dy={12} />
+              <YAxis axisLine={false} tickLine={false} tick={{ fill: "#9eb18e", fontSize: 11 }} />
+              <Tooltip contentStyle={{ background: "#101810", border: "1px solid rgba(200,255,0,.22)", borderRadius: 12, color: "#efffe8" }} formatter={(value) => [amount(Number(value)), run.unit]} />
+              <Area type="monotone" dataKey="predicted" name="Forecast" stroke="#c8ff00" strokeWidth={2.5} fill="url(#forecastGradient)" />
               <Line type="monotone" dataKey="lower" name="Empirical lower envelope" stroke="#8fa98a" strokeDasharray="4 4" dot={false} strokeWidth={1.2}/>
               <Line type="monotone" dataKey="upper" name="Empirical upper envelope" stroke="#8fa98a" strokeDasharray="4 4" dot={false} strokeWidth={1.2}/>
             </AreaChart></ResponsiveContainer>
