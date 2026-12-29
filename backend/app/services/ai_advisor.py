@@ -26,7 +26,7 @@ def generate_grounded_answer(question: str, evidence: list[dict]) -> tuple[str |
         return None, "not_configured"
 
     model = settings.gemini_model.strip() or "gemini-3.8-flash"
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    url = "https://generativelanguage.googleapis.com/v1beta/interactions"
     prompt = (
         "Answer the user's industrial analytics question using this JSON evidence only. "
         "The evidence contains uploaded or user-entered measured totals; it may not contain "
@@ -39,15 +39,17 @@ def generate_grounded_answer(question: str, evidence: list[dict]) -> tuple[str |
             url,
             headers={"x-goog-api-key": settings.gemini_api_key},
             json={
-                "system_instruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
-                "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 650},
+                "model": model,
+                "store": False,
+                "system_instruction": SYSTEM_INSTRUCTION,
+                "input": prompt,
+                "generation_config": {"temperature": 0.2, "max_output_tokens": 650},
             },
             timeout=httpx.Timeout(settings.ai_request_timeout_seconds, connect=5.0),
         )
         response.raise_for_status()
         payload = response.json()
-        answer = payload["candidates"][0]["content"]["parts"][0]["text"].strip()
+        answer = payload["output_text"].strip()
         if not answer:
             return None, "empty_response"
         return answer[:6000], "configured"
