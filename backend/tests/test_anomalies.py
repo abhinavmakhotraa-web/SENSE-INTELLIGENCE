@@ -106,3 +106,29 @@ def test_anomaly_analysis_cannot_be_read_across_organizations(client):
         },
     )
     assert response.status_code == 403
+
+
+def test_investigation_workflow_is_persisted_and_organization_scoped(client):
+    account, headers = register(client, "investigation@example.com")
+    org_id = account["organizations"][0]["id"]
+    values = [10 + ((index % 5) - 2) * 0.2 for index in range(79)] + [250]
+    assert upload(client, headers, org_id, values).status_code == 201
+    run = client.post("/api/v1/analytics/anomalies/run?contamination=0.03", headers=headers)
+    assert run.status_code == 200, run.text
+    finding_id = run.json()["findings"][0]["id"]
+    members = client.get("/api/v1/intelligence/members", headers=headers)
+    assert members.status_code == 200
+    assert members.json()["items"][0]["user_id"] == account["user_id"]
+    update = client.post("/api/v1/intelligence/investigations", headers=headers, json={
+        "finding_id": finding_id, "status": "in_progress",
+        "assignee_user_id": account["user_id"], "note": "Maintenance team assigned for review.",
+    })
+    assert update.status_code == 200, update.text
+    listed = client.get("/api/v1/intelligence/anomalies", headers=headers)
+    assert listed.status_code == 200
+    item = next(x for x in listed.json()["items"] if x["id"] == finding_id)
+    assert item["investigation_status"] == "in_progress"
+    assert item["assignee_user_id"] == account["user_id"]
+    history = client.get("/api/v1/intelligence/investigations", headers=headers)
+    assert history.status_code == 200
+    assert history.json()["items"][0]["finding_id"] == finding_id
