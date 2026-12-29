@@ -157,10 +157,10 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
     records: point.record_count,
   })), [trend]);
   const todayLabel = new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const overviewScope: "measured" | "simulated" = (summary?.measured_record_count ?? 0) > 0 ? "measured" : "simulated";
-  const overviewResources = (summary?.resources ?? []).filter(item => item.data_scope === overviewScope);
-  const overviewFacilityCount = overviewScope === "measured" ? (summary?.measured_facility_count ?? 0) : (summary?.simulated_facility_count ?? 0);
-  const overviewRecordCount = overviewScope === "measured" ? (summary?.measured_record_count ?? 0) : (summary?.simulated_record_count ?? 0);
+  const overviewScope: "measured" | "simulated" | "empty" = (summary?.measured_record_count ?? 0) > 0 ? "measured" : (summary?.simulated_record_count ?? 0) > 0 ? "simulated" : "empty";
+  const overviewResources = overviewScope === "empty" ? [] : (summary?.resources ?? []).filter(item => item.data_scope === overviewScope);
+  const overviewFacilityCount = overviewScope === "measured" ? (summary?.measured_facility_count ?? 0) : overviewScope === "simulated" ? (summary?.simulated_facility_count ?? 0) : 0;
+  const overviewRecordCount = overviewScope === "measured" ? (summary?.measured_record_count ?? 0) : overviewScope === "simulated" ? (summary?.simulated_record_count ?? 0) : 0;
   const resourceCards: { resource: Resource; item: ResourceSummary | null }[] = [];
   (Object.keys(resourceMeta) as Resource[]).forEach(key => {
     const entries = getResourceSummary(overviewResources, key);
@@ -229,9 +229,9 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
                 const Icon = meta.icon;
                 return <button key={key + "-" + (item?.unit ?? "empty")} className={"metric-card glass-panel reveal reveal-" + Math.min(index + 3, 7) + (resource === key ? " metric-selected" : "")} onClick={() => setResource(key)}>
                   <div className="metric-top"><span className={"metric-icon " + meta.color}><Icon size={18} /></span><span className="metric-menu"><MoreHorizontal size={18} /></span></div>
-                  <span className="metric-label">{meta.label} {item?.data_scope === "simulated" ? "sample" : "measured"}</span>
+                  <span className="metric-label">{meta.label} {item ? item.data_scope === "simulated" ? "sample" : "measured" : "awaiting data"}</span>
                   <div className="metric-value">{item ? formatAmount(item.total_consumption) : "—"}<small>{item?.unit ?? "No data"}</small></div>
-                  <div className="metric-foot"><span>{item ? item.record_count.toLocaleString() + " records" : "Awaiting imported records"}</span><span>{item?.data_scope === "simulated" ? "Simulated sample" : item ? "Measured records" : "No data"}</span></div>
+                  <div className="metric-foot"><span>{item ? item.record_count.toLocaleString() + " records" : "Awaiting imported records"}</span><span>{item?.data_scope === "simulated" ? "Simulated sample" : item ? "Measured records" : "Awaiting import"}</span></div>
                   <div className={"metric-glow " + meta.color} />
                 </button>;
               })}
