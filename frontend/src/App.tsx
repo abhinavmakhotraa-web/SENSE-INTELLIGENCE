@@ -16,6 +16,7 @@ import Optimization from "./components/Optimization";
 import Reports from "./components/Reports";
 import Forecasting from "./components/Forecasting";
 import Settings from "./components/Settings";
+import IndustrialFacilityModel from "./components/IndustrialFacilityModel";
 import { api } from "./lib/api";
 import type { AnomalyRun, AuthSession, ConsumptionTrend, DashboardSummary, ResourceSummary } from "./lib/api";
 
@@ -206,15 +207,7 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
                 <p>One spatial view of the resources shaping your operation.</p>
                 <div className="observatory-status"><span className="observatory-live-dot"/>{loadingSummary ? "SYNCING WORKSPACE" : summaryError ? "CONNECTION ATTENTION" : "WORKSPACE LINK ACTIVE"}<span className="status-divider"/> {summary?.record_count?.toLocaleString() ?? "—"} OBSERVATIONS</div>
               </div>
-              <div className="observatory-radar" aria-label="Decorative radar showing tracked resource categories">
-                <div className="radar-grid"><i/><i/><i/><i/></div>
-                <div className="radar-sweep"/>
-                <div className="radar-crosshair radar-crosshair-x"/><div className="radar-crosshair radar-crosshair-y"/>
-                <div className="radar-core"><span>S</span><small>INTELLIGENCE</small></div>
-                <i className="radar-signal signal-energy"><b/></i><i className="radar-signal signal-water"><b/></i><i className="radar-signal signal-fuel"><b/></i>
-                <span className="radar-coordinate coordinate-a">N 04 / 82</span><span className="radar-coordinate coordinate-b">FIELD SCAN · 360°</span>
-                <span className="radar-arc-label">RESOURCE SIGNAL FIELD</span>
-              </div>
+              <IndustrialFacilityModel resources={summary?.resources ?? []} facilityCount={summary?.facility_count ?? 0} recordCount={summary?.record_count ?? 0} onSelectResource={setResource} />
               <div className="observatory-panel panel-energy">
                 <span className="float-panel-index">01 / RESOURCE</span><span className="float-panel-indicator"><i/> TRACKED</span>
                 <small>ELECTRICITY</small>
