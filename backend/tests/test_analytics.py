@@ -109,3 +109,39 @@ def test_trend_rejects_mixed_units_instead_of_summing_incompatible_values(client
         headers=headers,
     )
     assert response.status_code == 409
+
+
+def test_resource_intensity_uses_production_normalized_measured_records(client):
+    account, headers = register(client)
+    org_id = account["organizations"][0]["id"]
+    records = [
+        {**row(org_id, "e-1", value=20), "department": "Assembly", "production_volume": 10, "production_unit": "units"},
+        {**row(org_id, "e-2", value=30, day="2026-01-02"), "department": "Assembly", "production_volume": 15, "production_unit": "units"},
+        {**row(org_id, "e-3", value=99, day="2026-01-03"), "department": "Assembly"},
+        {**row(org_id, "e-4", value=12, day="2026-01-04"), "department": "Packaging", "production_volume": 4, "production_unit": "units"},
+    ]
+    imported = upload(client, headers, org_id, records)
+    assert imported.status_code == 201, imported.text
+
+    response = client.get(
+        "/api/v1/analytics/resource-intensity?start_date=2026-01-01&end_date=2026-01-04&resource_type=electricity",
+        headers=headers,
+    )
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["measured_records_only"] is True
+    assert payload["excluded_records_without_production"] == 1
+    assembly = next(item for item in payload["items"] if item["department"] == "Assembly")
+    assert assembly["total_consumption"] == 50
+    assert assembly["total_production"] == 25
+    assert assembly["consumption_per_production_unit"] == 2
+    assert assembly["record_count"] == 2
+
+
+def test_resource_intensity_rejects_invalid_date_range(client):
+    account, headers = register(client)
+    response = client.get(
+        "/api/v1/analytics/resource-intensity?start_date=2026-02-02&end_date=2026-02-01",
+        headers=headers,
+    )
+    assert response.status_code == 422
