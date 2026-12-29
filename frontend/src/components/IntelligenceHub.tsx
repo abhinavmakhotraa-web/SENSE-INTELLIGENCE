@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Activity, AlertCircle, BrainCircuit, CheckCircle2, Database, RefreshCw, ShieldCheck } from "lucide-react";
 import { api } from "../lib/api";
-import type { AdvisorResponse, AuthSession, CarbonEstimate, DataQualityReport, FacilityBenchmark, InvestigationFinding, InvestigationItem, SavingsVerification, ScenarioSummary, OrganizationMember } from "../lib/api";
+import type { AdvisorResponse, AuthSession, CarbonEstimate, DataQualityReport, FacilityBenchmark, InvestigationFinding, InvestigationItem, SavingsVerification, ScenarioSummary, OrganizationMember, ResourceBudget } from "../lib/api";
 
 type Props = { session: AuthSession };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -17,6 +17,13 @@ export default function IntelligenceHub({ session }: Props) {
   const [findings, setFindings] = useState<InvestigationFinding[]>([]);
   const [members, setMembers] = useState<OrganizationMember[]>([]);
   const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
+  const [budgets, setBudgets] = useState<ResourceBudget[]>([]);
+  const [budgetFacility, setBudgetFacility] = useState("");
+  const [budgetMonth, setBudgetMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [budgetAmount, setBudgetAmount] = useState("");
+  const [budgetUnit, setBudgetUnit] = useState("kwh");
+  const [budgetUnitCost, setBudgetUnitCost] = useState("");
+  const [budgetCurrency, setBudgetCurrency] = useState("");
   const [investigations, setInvestigations] = useState<InvestigationItem[]>([]);
   const [verifications, setVerifications] = useState<SavingsVerification[]>([]);
   const [question, setQuestion] = useState("Which resource has the highest measured total?");
@@ -32,12 +39,12 @@ export default function IntelligenceHub({ session }: Props) {
     if (!org) return;
     setBusy(true); setError("");
     try {
-      const [q,b,a,s,i,v,m] = await Promise.all([
+      const [q,b,a,s,i,v,m,bg] = await Promise.all([
         api.dataQuality(session.access_token,org,start,end), api.benchmark(session.access_token,org,resource,start,end),
         api.anomalyFindings(session.access_token,org), api.optimizationScenarios(session.access_token,org),
-        api.investigations(session.access_token,org), api.savingsVerifications(session.access_token,org), api.organizationMembers(session.access_token,org),
+        api.investigations(session.access_token,org), api.savingsVerifications(session.access_token,org), api.organizationMembers(session.access_token,org), api.resourceBudgets(session.access_token,org),
       ]);
-      setQuality(q); setBenchmark(b); setFindings(a.items); setScenarios(s.items); setInvestigations(i.items); setVerifications(v.items); setMembers(m.items);
+      setQuality(q); setBenchmark(b); setFindings(a.items); setScenarios(s.items); setInvestigations(i.items); setVerifications(v.items); setMembers(m.items); setBudgets(bg.items);
     } catch(e) { setError(e instanceof Error ? e.message : "Could not load intelligence data."); }
     finally { setBusy(false); }
   }
@@ -90,6 +97,30 @@ export default function IntelligenceHub({ session }: Props) {
       <div className="forecast-fields"><label>Factor (kg CO₂e per unit)<input type="number" min="0.000001" step="any" value={factor} onChange={e=>setFactor(e.target.value)}/></label><label>Factor source<input value={factorSource} onChange={e=>setFactorSource(e.target.value)} placeholder="Publisher, version, geography or URL"/></label></div>
       <button className="primary-button upload-action" disabled={busy||!factor||!factorSource.trim()} onClick={()=>void run(async()=>setCarbon(await api.estimateCarbon(session.access_token,org,{resource_type:resource,start_date:start,end_date:end,emission_factor_kg_co2e_per_unit:Number(factor),emission_factor_source:factorSource.trim()})))}><Activity size={15}/> Calculate emissions</button>
       {carbon&&<div className="advisor-answer"><strong>{fmt(carbon.estimated_emissions_kg_co2e)} kg CO₂e · {fmt(carbon.estimated_emissions_tonnes_co2e)} tonnes</strong><p>{fmt(carbon.consumption_total)} {carbon.consumption_unit} × {carbon.emission_factor_kg_co2e_per_unit} kg CO₂e/unit</p><span>Factor source: {carbon.emission_factor_source}</span><ul>{carbon.limitations.map(x=><li key={x}>{x}</li>)}</ul></div>}
+    </section>
+
+    <section className="chart-card glass-panel">
+      <div className="card-heading"><div><span className="section-kicker">FINANCIAL & RESOURCE CONTROL</span><h3>Monthly budget vs actual</h3><p>Set a monthly facility budget and compare it with measured consumption and optional estimated cost.</p></div></div>
+      <div className="forecast-fields">
+        <label>Facility identifier<input value={budgetFacility} onChange={e=>setBudgetFacility(e.target.value)} placeholder="e.g. plant-a"/></label>
+        <label>Budget month<input type="month" value={budgetMonth} onChange={e=>setBudgetMonth(e.target.value)}/></label>
+        <label>Monthly consumption budget<input type="number" min="0.000001" step="any" value={budgetAmount} onChange={e=>setBudgetAmount(e.target.value)} placeholder="e.g. 12000"/></label>
+        <label>Consumption unit<input value={budgetUnit} onChange={e=>setBudgetUnit(e.target.value)} placeholder="kwh, m3, litre"/></label>
+        <label>Unit cost (optional)<input type="number" min="0" step="any" value={budgetUnitCost} onChange={e=>setBudgetUnitCost(e.target.value)} placeholder="Cost per unit"/></label>
+        <label>Currency (required with cost)<input value={budgetCurrency} onChange={e=>setBudgetCurrency(e.target.value.toUpperCase())} maxLength={3} placeholder="INR"/></label>
+      </div>
+      <button className="primary-button upload-action" disabled={busy||!budgetFacility.trim()||!budgetMonth||!budgetAmount||Number(budgetAmount)<=0||!budgetUnit.trim()||(!!budgetUnitCost!==!!budgetCurrency.trim())} onClick={()=>void run(async()=>{
+        await api.createResourceBudget(session.access_token,org,{
+          facility_id:budgetFacility.trim(), resource_type:resource, period_start:budgetMonth+"-01",
+          consumption_budget:Number(budgetAmount), consumption_unit:budgetUnit.trim(),
+          unit_cost:budgetUnitCost===""?null:Number(budgetUnitCost), currency_code:budgetCurrency.trim()||null,
+        });
+        setMessage("Monthly budget saved. Actuals are calculated from measured records only.");
+        const result=await api.resourceBudgets(session.access_token,org);
+        setBudgets(result.items);
+      })}><CheckCircle2 size={15}/> Save monthly budget</button>
+      {budgets.length ? <div className="table-scroll"><table className="intensity-table"><thead><tr><th>Month / facility</th><th>Resource</th><th>Budget</th><th>Actual</th><th>Variance</th><th>Utilization</th><th>Cost variance</th></tr></thead><tbody>{budgets.map(x=><tr key={x.id}><td>{x.period_start} · {x.facility_id}</td><td>{x.resource_type}</td><td>{fmt(x.consumption_budget)} {x.consumption_unit}</td><td>{x.actual_consumption===null?x.actual_status:fmt(x.actual_consumption)+" "+x.consumption_unit}</td><td>{x.variance_consumption===null?"—":fmt(x.variance_consumption)+" "+x.consumption_unit}</td><td>{x.consumption_utilization_pct===null?"—":fmt(x.consumption_utilization_pct)+"%"}</td><td>{x.variance_cost===null?"—":fmt(x.variance_cost)+" "+(x.currency_code??"")}</td></tr>)}</tbody></table></div> : <p className="chart-empty">No monthly budgets have been configured yet.</p>}
+      <p className="forecast-hint">Positive consumption variance means the measured total is below budget; negative means it is above budget. Mixed units are never combined. Cost is an estimate from the entered unit cost, not a tariff calculation.</p>
     </section>
   </section>;
 }
