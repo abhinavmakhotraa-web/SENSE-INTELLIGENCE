@@ -1,7 +1,7 @@
 from datetime import date, datetime, time, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import distinct, func, select
+from sqlalchemy import case, distinct, func, select
 from sqlalchemy.orm import Session
 
 from app.core.dependencies import get_current_membership
@@ -33,12 +33,17 @@ def get_dashboard_summary(
         select(
             base.c.resource_type,
             base.c.unit,
+            case((base.c.data_source == "simulated", "simulated"), else_="measured").label("data_scope"),
             func.sum(base.c.consumption_value).label("total_consumption"),
             func.count(base.c.id).label("record_count"),
-        ).group_by(base.c.resource_type, base.c.unit).order_by(base.c.resource_type, base.c.unit)
+        ).group_by(base.c.resource_type, base.c.unit, "data_scope").order_by(base.c.resource_type, base.c.unit, "data_scope")
     ).all()
     record_count = db.scalar(select(func.count(base.c.id))) or 0
+    measured_record_count = db.scalar(select(func.count(base.c.id)).where(base.c.data_source.in_(["uploaded", "user_entered"]))) or 0
+    simulated_record_count = db.scalar(select(func.count(base.c.id)).where(base.c.data_source == "simulated")) or 0
     facility_count = db.scalar(select(func.count(distinct(base.c.facility_id)))) or 0
+    measured_facility_count = db.scalar(select(func.count(distinct(base.c.facility_id))).where(base.c.data_source.in_(["uploaded", "user_entered"]))) or 0
+    simulated_facility_count = db.scalar(select(func.count(distinct(base.c.facility_id))).where(base.c.data_source == "simulated")) or 0
     latest = db.scalar(select(func.max(base.c.timestamp)))
     resources = [
         ResourceSummary(
@@ -46,12 +51,17 @@ def get_dashboard_summary(
             unit=row.unit,
             total_consumption=float(row.total_consumption or 0),
             record_count=int(row.record_count),
+            data_scope=row.data_scope,
         )
         for row in totals
     ]
     return DashboardSummary(
         record_count=int(record_count),
+        measured_record_count=int(measured_record_count),
+        simulated_record_count=int(simulated_record_count),
         facility_count=int(facility_count),
+        measured_facility_count=int(measured_facility_count),
+        simulated_facility_count=int(simulated_facility_count),
         latest_record_at=latest,
         resources=resources,
         data_status="ready" if record_count else "empty",
