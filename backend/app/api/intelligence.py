@@ -11,7 +11,7 @@ from app.core.dependencies import get_current_membership, require_roles
 from app.db.session import get_db
 from app.models.analysis import AnalysisRun, AnomalyFinding
 from app.models.consumption import ConsumptionRecord, ImportBatch
-from app.models.identity import OrganizationMembership
+from app.models.identity import OrganizationMembership, User
 
 router = APIRouter(prefix="/intelligence", tags=["industrial decision intelligence"])
 
@@ -428,3 +428,20 @@ def estimate_carbon_impact(
     db.commit()
     db.refresh(run)
     return {"id": run.id, "created_at": run.created_at.isoformat(), **result}
+
+
+@router.get("/members")
+def list_organization_members(
+    membership: OrganizationMembership = Depends(get_current_membership),
+    db: Session = Depends(get_db),
+) -> dict:
+    rows = db.execute(
+        select(User.id, User.full_name, User.email, OrganizationMembership.role)
+        .join(OrganizationMembership, OrganizationMembership.user_id == User.id)
+        .where(OrganizationMembership.organization_id == membership.organization_id, User.is_active.is_(True))
+        .order_by(User.full_name)
+    ).all()
+    return {"items": [
+        {"user_id": row.id, "full_name": row.full_name, "email": row.email, "role": row.role}
+        for row in rows
+    ]}
