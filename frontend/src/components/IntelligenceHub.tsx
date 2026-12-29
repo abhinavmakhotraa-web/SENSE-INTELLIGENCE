@@ -27,7 +27,7 @@ export default function IntelligenceHub({ session }: Props) {
   const [scenarioId, setScenarioId] = useState("");
   const [verificationStart, setVerificationStart] = useState("");
   const [verificationEnd, setVerificationEnd] = useState("");
-  const [verifications, setVerifications] = useState<SavingsVerification[]>([]);
+  const [verifications, setVerifications] = useState<SavingsVerification[]>([]);\n  const [emissionFactor, setEmissionFactor] = useState("");\n  const [emissionSource, setEmissionSource] = useState("");\n  const [carbonEstimate, setCarbonEstimate] = useState<CarbonEstimate | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
