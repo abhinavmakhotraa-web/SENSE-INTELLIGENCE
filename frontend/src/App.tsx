@@ -184,6 +184,19 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
         <span className="water-drop drop-five" /><span className="water-drop drop-six" />
         <span className="event-flash" />
       </div>
+      <aside className="workspace-nav" aria-label="Main navigation">
+        <div className="workspace-nav-brand"><span className="workspace-nav-logo"><Activity size={18}/></span><span><strong>SENSE</strong><small>INTELLIGENCE</small></span></div>
+        <div className="workspace-nav-caption">WORKSPACE</div>
+        <nav className="workspace-nav-list">
+          {[...navigation.slice(0,1), { label: "Data management", icon: UploadCloud }, ...navigation.slice(1,5), { label: "Reports", icon: Command }, { label: "Industrial intelligence", icon: BrainCircuit }].map(item => {
+            const Icon = item.icon;
+            return <button key={item.label} title={item.label} className={"workspace-nav-link " + (activeNav === item.label ? "active" : "")} onClick={() => setActiveNav(item.label)}><Icon size={16}/><span>{item.label}</span>{activeNav === item.label && <i/>}</button>;
+          })}
+        </nav>
+        <div className="workspace-nav-spacer"/>
+        <button className={"workspace-nav-link " + (activeNav === "Settings" ? "active" : "")} onClick={() => setActiveNav("Settings")}><Settings2 size={16}/><span>Settings</span></button>
+        <div className="workspace-nav-footer"><span className="workspace-avatar">{session.full_name.slice(0,1).toUpperCase()}</span><span><strong>{session.full_name}</strong><small>{session.email}</small></span><button aria-label="Switch account" onClick={onSwitchAccount}><MoreHorizontal size={16}/></button></div>
+      </aside>
       <header className="spatial-header">
         <div className="spatial-brand">
           <span className="spatial-brand-mark"><Activity size={18}/></span>
@@ -246,12 +259,12 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
                 <div className="chart-wrap">
                   {loadingTrend ? <div className="chart-empty">Loading measured observations...</div> : trendError ? <div className="chart-empty chart-error">{trendError}</div> : chartData.length === 0 ? <div className="chart-empty">No measured {resourceMeta[resource].label.toLowerCase()} records exist in this date range.</div> :
                     <ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
-                      <defs><linearGradient id="usageGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#c8ff00" stopOpacity={0.28} /><stop offset="95%" stopColor="#c8ff00" stopOpacity={0} /></linearGradient></defs>
+                      <defs><linearGradient id="usageGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#d98b54" stopOpacity={0.16} /><stop offset="95%" stopColor="#c8ff00" stopOpacity={0} /></linearGradient></defs>
                       <CartesianGrid stroke="rgba(157,181,211,0.09)" vertical={false} />
                       <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "#73849d", fontSize: 11 }} dy={12} />
                       <YAxis axisLine={false} tickLine={false} tick={{ fill: "#73849d", fontSize: 11 }} />
                       <Tooltip contentStyle={{ background: "#101810", border: "1px solid rgba(155,190,220,.18)", borderRadius: 12, color: "#eaf5ff" }} formatter={(value) => [formatAmount(Number(value)), trend?.unit ?? ""]} />
-                      <Area type="monotone" dataKey="value" name="Consumption" stroke="#c8ff00" strokeWidth={2.5} fill="url(#usageGradient)" activeDot={{ r: 5, fill: "#c8ff00", stroke: "#0c1826", strokeWidth: 3 }} />
+                      <Area type="monotone" dataKey="value" name="Consumption" stroke="#c8ff00" strokeWidth={2.5} fill="url(#usageGradient)" activeDot={{ r: 4, fill: "#d9824b", stroke: "#ffffff", strokeWidth: 2 }} />
                     </AreaChart></ResponsiveContainer>}
                 </div>
                 <div className="chart-foot"><span><i className="tiny-dot" /> Persisted operational records</span><span>{trend?.points.reduce((sum, point) => sum + point.record_count, 0) ?? 0} observations in range</span></div>
@@ -276,7 +289,7 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
           <footer className="footer"><span>© {new Date().getFullYear()} SENSE INTELLIGENCE</span><span><Waves size={13} /> Clarity for every resource.</span><button><CircleHelp size={13} /> Help centre</button></footer>
         </div>
       </main>
-      <nav className="spatial-dock" aria-label="SENSE workspace navigation">
+      <nav className="spatial-dock legacy-spatial-dock" aria-label="SENSE workspace navigation">
         <span className="spatial-dock-label">NAVIGATE</span>
         {[...navigation, { label: "Data management", icon: UploadCloud }, { label: "Settings", icon: Settings2 }].map(item => {
           const Icon = item.icon;
