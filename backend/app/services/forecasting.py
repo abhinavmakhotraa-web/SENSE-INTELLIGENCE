@@ -128,7 +128,7 @@ def run_demand_forecast(
         prediction = max(0.0, float(final_model.predict(np.asarray(feature).reshape(1, -1))[0]))
         recursive_values.append(prediction)
         days.append(target_day)
-        forecast.append({"day": target_day.isoformat(), "predicted_consumption": prediction})
+        forecast.append({\n            "day": target_day.isoformat(), "predicted_consumption": prediction,\n            "lower_bound": max(0.0, prediction - interval_radius),\n            "upper_bound": prediction + interval_radius,\n        })
 
     run = AnalysisRun(
         organization_id=organization_id,
@@ -144,12 +144,12 @@ def run_demand_forecast(
             "evaluation_observations": holdout_size,
             "metrics": metrics,
             "evaluation_method": "Chronological holdout; one-step-ahead predictions using only observations available before each target day.",
-            "forecast_horizon_days": horizon_days,
+            "forecast_horizon_days": horizon_days,\n            "empirical_90pct_holdout_error_radius": interval_radius,
             "lag_days": LAG_DAYS,
             "data_sources": ["uploaded", "user_entered"],
             "forecast": forecast,
             "limitations": [
-                "Forecasts are estimates conditional on historical patterns and do not account for unrecorded shutdowns, production changes, tariffs, or planned maintenance.",
+                "The displayed range is an empirical envelope based on the 90th percentile of absolute chronological holdout errors; it is not a statistically calibrated probability interval.",\n                "Forecasts are estimates conditional on historical patterns and do not account for unrecorded shutdowns, production changes, tariffs, or planned maintenance.",
                 "Evaluation uses a chronological holdout; performance can change as new operational data arrives.",
                 "Forecasts are not measurements or guaranteed consumption outcomes.",
             ],
