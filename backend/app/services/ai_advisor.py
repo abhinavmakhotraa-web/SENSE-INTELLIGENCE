@@ -37,7 +37,7 @@ def generate_grounded_answer(question: str, evidence: list[dict]) -> tuple[str |
     try:
         response = httpx.post(
             url,
-            params={"key": settings.gemini_api_key},
+            headers={"x-goog-api-key": settings.gemini_api_key},
             json={
                 "system_instruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
                 "contents": [{"role": "user", "parts": [{"text": prompt}]}],
