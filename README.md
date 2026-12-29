@@ -71,7 +71,7 @@ Authentication endpoints: `POST /api/v1/auth/register`, `POST /api/v1/auth/login
 
 Consumption import: `POST /api/v1/imports/consumption` (multipart field: `file`). Consumption read/export: `GET /api/v1/imports/consumption` (optional `facility_id`, `resource_type`, `start_date`, `end_date`, `limit`, `offset`). Import and read requests require an access token in `Authorization: Bearer <token>` and the selected organization ID in `X-Organization-ID`.
 
-Registration creates a workspace owner in development. Roles are enforced for data import (owner, admin, analyst); all authenticated organization members can read that organization's records. The backend checks membership on every organization-scoped request. Public registration and unverified sign-in are blocked in production until email verification, abuse/rate controls, password reset, and monitoring are implemented. Production startup rejects the development JWT secret and SQLite database.
+Registration creates a workspace owner in development. Roles are enforced for data import (owner, admin, analyst); all authenticated organization members can read that organization's records. The backend checks membership on every organization-scoped request. Public registration is enabled by deployment configuration. Authentication includes database-backed email rate limits and password recovery endpoints. Password recovery email requires a Brevo API key and a verified sender identity. Production startup rejects the development JWT secret and SQLite database.
 
 ### Frontend
 
@@ -82,7 +82,7 @@ npm install
 npm run dev
 ```
 
-Set `VITE_API_BASE_URL` in `frontend/.env` to the backend API base URL. The frontend uses authenticated APIs for workspace totals, daily consumption trends, CSV/Excel imports, anomaly-analysis runs, demand forecasts, measured-baseline optimization scenarios, and organization-scoped CSV exports. Forecasting is available at `POST /api/v1/analytics/forecast/run` with `facility_id`, `resource_type`, and `horizon_days` query parameters; retrieve a saved result with `GET /api/v1/analytics/forecast/{run_id}`. The current forecasting model requires at least 45 consecutive daily observations in a single unit, evaluates on a chronological holdout, and records MAE, RMSE, and R² with each analysis run.
+Set `VITE_API_BASE_URL` in `frontend/.env` to the backend API base URL. The frontend uses authenticated APIs for workspace totals, daily consumption trends, CSV/Excel imports, anomaly-analysis runs, demand forecasts, measured-baseline optimization scenarios, and organization-scoped CSV exports. Forecasting is available at `POST /api/v1/analytics/forecast/run` with `facility_id`, `resource_type`, and `horizon_days` query parameters; retrieve a saved result with `GET /api/v1/analytics/forecast/{run_id}`. The current forecasting model requires at least 45 consecutive daily observations, evaluates on a chronological holdout, and records MAE, RMSE, and R² with each analysis run. Production-adjusted mode forecasts resource intensity per production unit when complete production volumes are present. Simulated forecasting requires an explicit opt-in and is labelled as non-operational sample output. Gemini advisor calls require `GEMINI_API_KEY`; otherwise the deterministic evidence-based fallback remains available. Brevo password recovery requires `BREVO_API_KEY`, a verified `EMAIL_FROM` sender, and the correct `FRONTEND_URL`.
 
 Frontend: `http://localhost:5173`
 
