@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Activity, AlertCircle, BrainCircuit, CheckCircle2, Database, RefreshCw, ShieldCheck } from "lucide-react";
 import { api } from "../lib/api";
-import type { AdvisorResponse, AuthSession, CarbonEstimate, DataQualityReport, FacilityBenchmark, InvestigationFinding, InvestigationItem, SavingsVerification, ScenarioSummary } from "../lib/api";
+import type { AdvisorResponse, AuthSession, CarbonEstimate, DataQualityReport, FacilityBenchmark, InvestigationFinding, InvestigationItem, SavingsVerification, ScenarioSummary, OrganizationMember } from "../lib/api";
 
 type Props = { session: AuthSession };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -14,7 +14,7 @@ export default function IntelligenceHub({ session }: Props) {
   const [resource, setResource] = useState("electricity");
   const [quality, setQuality] = useState<DataQualityReport | null>(null);
   const [benchmark, setBenchmark] = useState<FacilityBenchmark | null>(null);
-  const [findings, setFindings] = useState<InvestigationFinding[]>([]);
+  const [findings, setFindings] = useState<InvestigationFinding[]>([]);\n  const [members, setMembers] = useState<OrganizationMember[]>([]);
   const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
   const [investigations, setInvestigations] = useState<InvestigationItem[]>([]);
   const [verifications, setVerifications] = useState<SavingsVerification[]>([]);
@@ -31,12 +31,12 @@ export default function IntelligenceHub({ session }: Props) {
     if (!org) return;
     setBusy(true); setError("");
     try {
-      const [q,b,a,s,i,v] = await Promise.all([
+      const [q,b,a,s,i,v,m] = await Promise.all([
         api.dataQuality(session.access_token,org,start,end), api.benchmark(session.access_token,org,resource,start,end),
         api.anomalyFindings(session.access_token,org), api.optimizationScenarios(session.access_token,org),
-        api.investigations(session.access_token,org), api.savingsVerifications(session.access_token,org),
+        api.investigations(session.access_token,org), api.savingsVerifications(session.access_token,org), api.organizationMembers(session.access_token,org),
       ]);
-      setQuality(q); setBenchmark(b); setFindings(a.items); setScenarios(s.items); setInvestigations(i.items); setVerifications(v.items);
+      setQuality(q); setBenchmark(b); setFindings(a.items); setScenarios(s.items); setInvestigations(i.items); setVerifications(v.items); setMembers(m.items);
     } catch(e) { setError(e instanceof Error ? e.message : "Could not load intelligence data."); }
     finally { setBusy(false); }
   }
@@ -74,7 +74,7 @@ export default function IntelligenceHub({ session }: Props) {
       {answer&&<div className="advisor-answer"><strong>{answer.supported?"Evidence-backed response":"Scope clarification"}</strong><p>{answer.answer}</p><span>{answer.data_scope}</span>{answer.evidence.map(x=><p key={x.resource_type+x.unit}>{x.resource_type}: {fmt(x.total_consumption)} {x.unit} · {x.record_count} records</p>)}</div>}
     </section>
     <section className="chart-card glass-panel"><div className="card-heading"><div><span className="section-kicker">HUMAN-IN-THE-LOOP CONTROL</span><h3>Anomaly investigation centre</h3><p>Assign ownership, record findings and track resolution.</p></div></div>
-      <div className="forecast-fields"><label>Detected anomaly<select value={findingId} onChange={e=>setFindingId(e.target.value)}><option value="">Select finding</option>{findings.map(x=><option key={x.id} value={x.id}>{x.facility_id} · {x.resource_type} · {x.severity} · {x.id.slice(0,8)}</option>)}</select></label><label>Status<select value={status} onChange={e=>setStatus(e.target.value as typeof status)}><option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></label><label>Assignee user ID<input value={assignee} onChange={e=>setAssignee(e.target.value)} placeholder="Optional organization member ID"/></label></div>
+      <div className="forecast-fields"><label>Detected anomaly<select value={findingId} onChange={e=>setFindingId(e.target.value)}><option value="">Select finding</option>{findings.map(x=><option key={x.id} value={x.id}>{x.facility_id} · {x.resource_type} · {x.severity} · {x.id.slice(0,8)}</option>)}</select></label><label>Status<select value={status} onChange={e=>setStatus(e.target.value as typeof status)}><option value="open">Open</option><option value="in_progress">In progress</option><option value="resolved">Resolved</option></select></label><label>Assign to<select value={assignee} onChange={e=>setAssignee(e.target.value)}><option value="">Unassigned</option>{members.map(m=><option key={m.user_id} value={m.user_id}>{m.full_name} · {m.role}</option>)}</select></label></div>
       <label className="intelligence-question">Investigation note<textarea value={note} onChange={e=>setNote(e.target.value)} rows={2}/></label>
       <button className="primary-button upload-action" disabled={busy||!findingId} onClick={()=>void run(async()=>{await api.updateInvestigation(session.access_token,org,{finding_id:findingId,status,assignee_user_id:assignee.trim()||null,note});setMessage("Investigation update saved.");await load();})}><ShieldCheck size={15}/> Save investigation update</button>
       <div className="investigation-list">{investigations.map(x=><div className="investigation-row" key={x.finding_id}><div><strong>{x.facility_id} · {x.resource_type}</strong><p>{x.note||"No note supplied."}</p><small>{x.severity} · {new Date(x.created_at).toLocaleString()}</small></div><span className="investigation-status">{x.status}</span></div>)}</div>
