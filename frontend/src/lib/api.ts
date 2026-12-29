@@ -117,7 +117,7 @@ export type OptimizationScenario = {
   estimated_remaining_consumption: number;
   unit_cost: number | null;
   currency_code: string | null;
-  estimated_cost_saving: number | null;
+  estimated_cost_saving: number | null;\n  implementation_cost: number | null;\n  estimated_simple_roi_pct: number | null;\n  estimated_payback_days: number | null;
   observed_days: number;
   record_count: number;
   status: "scenario_only";
