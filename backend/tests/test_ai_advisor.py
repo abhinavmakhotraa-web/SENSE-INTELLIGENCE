@@ -37,7 +37,7 @@ def test_advisor_sends_only_bounded_evidence_to_gemini(monkeypatch):
     )
     assert status == "configured"
     assert answer == "Measured electricity total is 120 kWh."
-    assert captured["params"] == {"key": "test-key"}
+    assert captured["headers"] == {"x-goog-api-key": "test-key"}
     assert captured["json"]["generationConfig"]["maxOutputTokens"] == 650
     assert "120.0" in captured["json"]["contents"][0]["parts"][0]["text"]
 
