@@ -146,6 +146,22 @@ export type ResourceIntensityReport = {
   excluded_records_without_production: number;
   items: ResourceIntensityItem[];
 };
+
+export type DataQualityReport = {
+  start_date: string; end_date: string; total_records: number; measured_records: number;
+  simulated_records: number; data_quality_score: number | null;
+  checks: { key: string; label: string; affected_records: number; status: string; detail: string }[];
+  mixed_unit_groups: { facility_id: string; resource_type: string; unit_count: number }[];
+  import_batches_by_status: Record<string, number>; interpretation: string;
+};
+export type FacilityBenchmark = {
+  resource_type: string; start_date: string; end_date: string; method: string;
+  benchmarks: { facility_id: string; consumption_unit: string; production_unit: string; consumption_per_production_unit: number; peer_median_intensity: number; difference_from_peer_median_pct: number | null; peer_count: number; record_count: number }[];
+  limitations: string[];
+};
+export type AdvisorResponse = { answer: string; evidence: { resource_type: string; unit: string; total_consumption: number; record_count: number }[]; supported: boolean; data_scope: string; suggested_questions?: string[] };
+export type InvestigationItem = { id: string; created_at: string; finding_id: string; status: "open" | "in_progress" | "resolved"; assignee_user_id: string | null; note: string; facility_id: string; resource_type: string; severity: string; observed_at: string };
+export type SavingsVerification = { id: string; created_at: string; scenario_id: string; facility_id: string; resource_type: string; unit: string; verification_start: string; verification_end: string; observed_days: number; record_count: number; baseline_expected_consumption: number; actual_consumption: number; measured_difference_vs_baseline: number; unit_cost: number | null; currency_code: string | null; estimated_cost_difference: number | null; status: string; limitations: string[] };
 \nexport class ApiError extends Error {
   constructor(message: string, public readonly status: number) {
     super(message);
@@ -181,6 +197,21 @@ export const api = {
   trend: (token: string, organizationId: string, resource: string, startDate: string, endDate: string) =>
     request<ConsumptionTrend>(`/analytics/trend?resource_type=${resource}&start_date=${startDate}&end_date=${endDate}`, {}, token, organizationId),
 
+
+  dataQuality: (token: string, organizationId: string, startDate: string, endDate: string) =>
+    request<DataQualityReport>(`/intelligence/data-quality?start_date=${startDate}&end_date=${endDate}`, {}, token, organizationId),
+  benchmark: (token: string, organizationId: string, resource: string, startDate: string, endDate: string) =>
+    request<FacilityBenchmark>(`/intelligence/benchmark?resource_type=${encodeURIComponent(resource)}&start_date=${startDate}&end_date=${endDate}`, {}, token, organizationId),
+  askAdvisor: (token: string, organizationId: string, question: string) =>
+    request<AdvisorResponse>("/intelligence/advisor", { method: "POST", body: JSON.stringify({ question }) }, token, organizationId),
+  investigations: (token: string, organizationId: string) =>
+    request<{ items: InvestigationItem[] }>("/intelligence/investigations", {}, token, organizationId),
+  updateInvestigation: (token: string, organizationId: string, payload: { finding_id: string; status: "open" | "in_progress" | "resolved"; assignee_user_id?: string | null; note?: string }) =>
+    request<InvestigationItem>("/intelligence/investigations", { method: "POST", body: JSON.stringify(payload) }, token, organizationId),
+  verifySavings: (token: string, organizationId: string, scenarioId: string, startDate: string, endDate: string) =>
+    request<SavingsVerification>("/intelligence/savings/verify", { method: "POST", body: JSON.stringify({ scenario_id: scenarioId, start_date: startDate, end_date: endDate }) }, token, organizationId),
+  savingsVerifications: (token: string, organizationId: string) =>
+    request<{ items: SavingsVerification[] }>("/intelligence/savings", {}, token, organizationId),
   resourceIntensity: (token: string, organizationId: string, startDate: string, endDate: string, resource: string | null, facilityId: string | null = null) => {
     const params = new URLSearchParams({ start_date: startDate, end_date: endDate });
     if (resource) params.set("resource_type", resource);
