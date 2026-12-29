@@ -71,7 +71,7 @@ export default function Reports({ session }: Props) {
           session.access_token, organizationId, PAGE_SIZE, offset,
           resource || null, startDate || null, endDate || null,
         );
-        rows.push(...page);
+        rows.push(...page.filter(row => row.data_source !== "simulated"));
         offset += page.length;
         if (page.length < PAGE_SIZE) break;
       }
