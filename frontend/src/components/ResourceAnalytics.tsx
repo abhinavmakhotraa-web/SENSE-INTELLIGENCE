@@ -19,7 +19,9 @@ export default function ResourceAnalytics({ session }: Props) {
   const [resource, setResource] = useState<Resource>("electricity");
   const [endDate, setEndDate] = useState("");
   const [startDate, setStartDate] = useState("");
-  const [trend, setTrend] = useState<ConsumptionTrend | null>(null);\n  const [intensity, setIntensity] = useState<ResourceIntensityReport | null>(null);\n  const [intensityError, setIntensityError] = useState("");
+  const [trend, setTrend] = useState<ConsumptionTrend | null>(null);
+  const [intensity, setIntensity] = useState<ResourceIntensityReport | null>(null);
+  const [intensityError, setIntensityError] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
