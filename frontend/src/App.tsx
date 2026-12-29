@@ -214,19 +214,19 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
 
           {activeNav === "Settings" ? <><span className="workspace-identity-a11y">{organization.name}</span><Settings session={session} onReturnToWelcome={onLogout} onSwitchAccount={onSwitchAccount} /></> : activeNav === "Data management" ? <DataManagement session={session} /> : activeNav === "Forecasting" ? <Forecasting session={session} /> : activeNav === "Resource analytics" ? <ResourceAnalytics session={session} /> : activeNav === "Anomaly detection" ? <AnomalyDetection session={session} /> : activeNav === "Optimization" ? <Optimization session={session} /> : activeNav === "Reports" ? <Reports session={session} /> : activeNav === "Industrial intelligence" ? <IntelligenceHub session={session} /> : activeNav === "Overview" ? <>
             <section className="welcome-row reveal reveal-1">
-              <div><div className="eyebrow"><span className="eyebrow-line" /> INDUSTRIAL RESOURCE INTELLIGENCE</div><h1>Welcome, <span>{session.full_name.split(" ")[0]}.</span></h1><p className="welcome-subtitle">Your operational picture, built from your organization's data.</p></div>
+              <div><div className="eyebrow"><span className="eyebrow-line" /> INDUSTRIAL OPERATIONS / RESOURCE CONTROL</div><h1>Welcome, <span>{session.full_name.split(" ")[0]}.</span></h1><p className="welcome-subtitle">Your operational picture, built from your organization's data.</p></div>
               <div className="welcome-actions"><div className="date-pill"><span className="date-dot" /> {todayLabel}</div><button className="primary-button" onClick={() => setActiveNav("Data management")}><UploadCloud size={16} /> Import data</button></div>
             </section>
 
             <section className="observatory-stage reveal reveal-2" aria-label="SENSE spatial intelligence observatory">
               <div className="observatory-heading">
-                <span className="observatory-kicker"><i/> SENSE / OBSERVATORY <b>01 — CONTROL FIELD</b></span>
-                <h2>Operations, <em>in orbit.</em></h2>
-                <p>One spatial view of the resources shaping your operation.</p>
+                <span className="observatory-kicker"><i/> OPERATIONS OVERVIEW <b>01 — FACILITY RESOURCE MAP</b></span>
+                <h2>Industrial <em>operations.</em></h2>
+                <p>Facility resource systems and historical consumption at a glance.</p>
                 <div className="observatory-status"><span className="observatory-live-dot"/>{loadingSummary ? "SYNCING WORKSPACE" : summaryError ? "CONNECTION ATTENTION" : "WORKSPACE LINK ACTIVE"}<span className="status-divider"/> {overviewRecordCount.toLocaleString()} {overviewScope.toUpperCase()} OBSERVATIONS</div>
               </div>
               <IndustrialFacilityModel resources={overviewResources} facilityCount={overviewFacilityCount} recordCount={overviewRecordCount} dataScope={overviewScope} onSelectResource={setResource} />
-              <div className="observatory-bottomline"><span><i/> SPATIAL ENGINE ONLINE</span><span>RADAR IS A VISUAL INDEX OF STORED RESOURCE CATEGORIES · NOT A LIVE SENSOR FEED</span></div>
+              <div className="observatory-bottomline"><span><i/> RESOURCE INDEX AVAILABLE</span><span>FACILITY VIEW IS AN ILLUSTRATIVE MODEL · NOT A LIVE SENSOR FEED</span></div>
             </section>
             <div className={"notice-strip reveal reveal-2 " + (summary?.data_status === "ready" ? "notice-ready" : "")}>
               <div className="notice-icon"><Sparkles size={15} /></div>
@@ -234,7 +234,7 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
               <button onClick={() => setActiveNav("Data management")}>Manage data <ArrowUpRight size={14} /></button>
             </div>
 
-            <section className="section-heading"><div><span className="section-kicker">LIVE PICTURE</span><h2>Resource overview</h2></div><span className="subtle-select"><span className="status-dot" /> {overviewFacilityCount} {overviewScope} facilities</span></section>
+            <section className="section-heading"><div><span className="section-kicker">OPERATIONAL SUMMARY</span><h2>Resource overview</h2></div><span className="subtle-select"><span className="status-dot" /> {overviewFacilityCount} {overviewScope} facilities</span></section>
 
             <div className="metric-grid">
               {resourceCards.map(({ resource: key, item }, index) => {
