@@ -62,6 +62,8 @@ def upload_daily_history(client, headers, organization_id, count=100, skip_index
             "timestamp": f"{day.isoformat()}T12:00:00Z",
             "consumption_value": round(value, 3),
             "unit": "kwh",
+            "production_volume": round(100 + index * 0.2, 3),
+            "production_unit": "units",
             "source_record_id": f"daily-meter-{index:04d}",
         })
     content = pd.DataFrame(rows).to_csv(index=False).encode()
@@ -130,3 +132,43 @@ def test_forecast_history_is_organization_scoped(client):
         },
     )
     assert response.status_code == 403
+
+
+
+def test_production_adjusted_forecast_returns_intensity_unit(client):
+    account, headers = register(client, "intensity-forecast@example.com")
+    org_id = account["organizations"][0]["id"]
+    uploaded = upload_daily_history(client, headers, org_id)
+    assert uploaded.status_code == 201, uploaded.text
+
+    response = client.post(
+        "/api/v1/analytics/forecast/run?facility_id=plant-north&resource_type=electricity&horizon_days=7&production_adjusted=true",
+        headers=headers,
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["production_adjusted"] is True
+    assert result["production_unit"] == "units"
+    assert result["unit"] == "kwh/units"
+    assert result["data_scope"] == "measured"
+    assert len(result["forecast"]) == 7
+
+
+def test_simulated_forecast_requires_explicit_opt_in(client):
+    _, headers = register(client, "simulated-forecast@example.com")
+    created = client.post("/api/v1/intelligence/sample-data", headers=headers)
+    assert created.status_code == 201, created.text
+
+    blocked = client.post(
+        "/api/v1/analytics/forecast/run?facility_id=plant-north&resource_type=electricity&horizon_days=7",
+        headers=headers,
+    )
+    assert blocked.status_code == 422
+
+    allowed = client.post(
+        "/api/v1/analytics/forecast/run?facility_id=plant-north&resource_type=electricity&horizon_days=7&include_simulated=true",
+        headers=headers,
+    )
+    assert allowed.status_code == 200, allowed.text
+    assert allowed.json()["data_scope"] == "simulated"
+    assert any("synthetic starter data only" in item for item in allowed.json()["limitations"])
