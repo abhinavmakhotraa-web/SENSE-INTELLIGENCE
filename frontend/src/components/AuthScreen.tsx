@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 import type { AuthSession } from "../lib/api";
 
 type Props = { onAuthenticated: (session: AuthSession) => void; initialMode?: "login" | "register"; onBack?: () => void };
+type AuthMode = "login" | "register" | "reset-request" | "reset-confirm";
 const REMEMBERED_EMAIL_KEY = "sense-intelligence-remembered-email";
 
 function rememberedEmail() {
@@ -12,18 +13,21 @@ function rememberedEmail() {
 }
 
 export default function AuthScreen({ onAuthenticated, initialMode = "login", onBack }: Props) {
-  const [mode, setMode] = useState<"login" | "register">(initialMode);
+  const [mode, setMode] = useState<AuthMode>(() => window.location.pathname === "/reset-password" ? "reset-confirm" : initialMode);
   const [fullName, setFullName] = useState("");
   const [organizationName, setOrganizationName] = useState("");
   const [email, setEmail] = useState(rememberedEmail);
   const [password, setPassword] = useState("");
+  const [resetToken] = useState(() => new URLSearchParams(window.location.search).get("token") ?? "");
   const [rememberEmail, setRememberEmail] = useState(Boolean(rememberedEmail()));
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setMessage("");
     setBusy(true);
     try {
       if (mode === "login") {
@@ -33,16 +37,30 @@ export default function AuthScreen({ onAuthenticated, initialMode = "login", onB
           else localStorage.removeItem(REMEMBERED_EMAIL_KEY);
         } catch { /* Remember-email is optional when browser storage is unavailable. */ }
         onAuthenticated(session);
-      } else {
+      } else if (mode === "register") {
         const result = await api.register({ full_name: fullName, email, password, organization_name: organizationName });
         onAuthenticated(result);
+      } else if (mode === "reset-request") {
+        const result = await api.requestPasswordReset(email);
+        setMessage(result.message);
+      } else {
+        if (!resetToken) throw new Error("This reset link is missing its token. Request a new password reset email.");
+        const result = await api.confirmPasswordReset(resetToken, password);
+        setMessage(result.message);
+        setPassword("");
+        setMode("login");
+        window.history.replaceState({}, "", "/");
       }
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Authentication failed.");
+      setError(reason instanceof Error ? reason.message : "The request could not be completed.");
     } finally {
       setBusy(false);
     }
   }
+
+  const resetMode = mode === "reset-request" || mode === "reset-confirm";
+  const title = mode === "login" ? "Welcome back" : mode === "register" ? "Create your account" : mode === "reset-request" ? "Reset your password" : "Choose a new password";
+  const subtitle = mode === "login" ? "Sign in to continue to your workspace." : mode === "register" ? "Set up your account and organization." : mode === "reset-request" ? "Enter your account email. If it exists, a reset link will be sent when email delivery is configured." : "Enter a new password for your account.";
 
   return (
     <main className="auth-experience">
@@ -60,29 +78,32 @@ export default function AuthScreen({ onAuthenticated, initialMode = "login", onB
       <div className="auth-layout">
         <section className="auth-story">
           <span className="auth-story-kicker">INDUSTRIAL RESOURCE INTELLIGENCE</span>
-          <h1>{mode === "login" ? <>Your operations.<br/><em>In clearer focus.</em></> : <>A smarter view<br/><em>starts here.</em></>}</h1>
-          <p>{mode === "login" ? "Return to your resource intelligence workspace and continue turning operational data into informed decisions." : "Create an organization workspace to bring your electricity, water and fuel data into one intelligent view."}</p>
+          <h1>{mode === "login" ? <>Your operations.<br/><em>In clearer focus.</em></> : mode === "register" ? <>A smarter view<br/><em>starts here.</em></> : <>Access restored.<br/><em>Securely.</em></>}</h1>
+          <p>{mode === "login" ? "Return to your resource intelligence workspace and continue turning operational data into informed decisions." : mode === "register" ? "Create an organization workspace to bring your electricity, water and fuel data into one intelligent view." : "Use a one-time link to recover access to your SENSE INTELLIGENCE workspace."}</p>
           <div className="auth-story-points"><span><Activity size={15}/> Resource visibility</span><span><ShieldCheck size={15}/> Organization-scoped access</span></div>
         </section>
         <section className="auth-card glass-panel">
-          {onBack && <button type="button" className="auth-back" onClick={onBack}><ArrowLeft size={15}/> Back to welcome</button>}
-          <div className="auth-card-heading"><span className="auth-card-kicker">{mode === "login" ? "ACCOUNT ACCESS" : "NEW WORKSPACE"}</span><h2>{mode === "login" ? "Welcome back" : "Create your account"}</h2><p>{mode === "login" ? "Sign in to continue to your workspace." : "Set up your account and organization."}</p></div>
-          <div className="auth-tabs" role="tablist" aria-label="Account access">
-            <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "active" : ""} onClick={() => { setMode("login"); setError(""); }}>Log in</button>
-            <button type="button" role="tab" aria-selected={mode === "register"} className={mode === "register" ? "active" : ""} onClick={() => { setMode("register"); setError(""); }}>Sign up</button>
-          </div>
+          {onBack && !resetMode && <button type="button" className="auth-back" onClick={onBack}><ArrowLeft size={15}/> Back to welcome</button>}
+          <div className="auth-card-heading"><span className="auth-card-kicker">{mode === "login" ? "ACCOUNT ACCESS" : mode === "register" ? "NEW WORKSPACE" : "ACCOUNT RECOVERY"}</span><h2>{title}</h2><p>{subtitle}</p></div>
+          {!resetMode && <div className="auth-tabs" role="tablist" aria-label="Account access">
+            <button type="button" role="tab" aria-selected={mode === "login"} className={mode === "login" ? "active" : ""} onClick={() => { setMode("login"); setError(""); setMessage(""); }}>Log in</button>
+            <button type="button" role="tab" aria-selected={mode === "register"} className={mode === "register" ? "active" : ""} onClick={() => { setMode("register"); setError(""); setMessage(""); }}>Sign up</button>
+          </div>}
           <form onSubmit={submit} className="auth-form">
             {mode === "register" && <>
               <label>Full name<div className="auth-input"><UserRound size={16}/><input required minLength={2} value={fullName} onChange={event => setFullName(event.target.value)} placeholder="Your full name" autoComplete="name"/></div></label>
               <label>Organization<div className="auth-input"><Factory size={16}/><input required minLength={2} value={organizationName} onChange={event => setOrganizationName(event.target.value)} placeholder="Organization name" autoComplete="organization"/></div></label>
             </>}
-            <label>Email address<div className="auth-input"><Mail size={16}/><input required type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com" autoComplete="email"/></div></label>
-            <label>Password<div className="auth-input"><LockKeyhole size={16}/><input required minLength={mode === "register" ? 12 : 1} type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === "register" ? "At least 12 characters" : "Enter your password"} autoComplete={mode === "login" ? "current-password" : "new-password"}/></div></label>
+            {mode !== "reset-confirm" && <label>Email address<div className="auth-input"><Mail size={16}/><input required type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com" autoComplete="email"/></div></label>}
+            {(mode === "login" || mode === "register" || mode === "reset-confirm") && <label>{mode === "reset-confirm" ? "New password" : "Password"}<div className="auth-input"><LockKeyhole size={16}/><input required minLength={mode === "login" ? 1 : 12} type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === "login" ? "Enter your password" : "At least 12 characters"} autoComplete={mode === "login" ? "current-password" : "new-password"}/></div></label>}
             {mode === "login" && <label className="remember-email"><input type="checkbox" checked={rememberEmail} onChange={event => setRememberEmail(event.target.checked)}/> <span>Remember my email on this device</span></label>}
             {error && <p className="auth-error" role="alert">{error}</p>}
-            <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Please wait..." : mode === "login" ? "Log in to workspace" : "Create workspace"}<ArrowRight size={16}/></button>
+            {message && <p className="auth-success" role="status">{message}</p>}
+            <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Please wait..." : mode === "login" ? "Log in to workspace" : mode === "register" ? "Create workspace" : mode === "reset-request" ? "Send reset link" : "Update password"}<ArrowRight size={16}/></button>
           </form>
-          <div className="auth-security"><LockKeyhole size={13}/> Your password is never saved by the remember-email option.</div>
+          {mode === "login" && <button type="button" className="auth-back" onClick={() => { setMode("reset-request"); setError(""); setMessage(""); }}>Forgot password?</button>}
+          {resetMode && <button type="button" className="auth-back" onClick={() => { setMode("login"); setError(""); setMessage(""); window.history.replaceState({}, "", "/"); }}><ArrowLeft size={15}/> Back to log in</button>}
+          <div className="auth-security"><LockKeyhole size={13}/> Password recovery uses a one-time, expiring link. Your password is never saved by the remember-email option.</div>
         </section>
       </div>
       <footer className="auth-footer"><span>© {new Date().getFullYear()} SENSE INTELLIGENCE</span><span>CLARITY FOR EVERY RESOURCE</span></footer>
