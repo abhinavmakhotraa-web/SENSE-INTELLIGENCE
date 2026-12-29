@@ -7,6 +7,7 @@ type Props = {
   resources: ResourceSummary[];
   facilityCount: number;
   recordCount: number;
+  dataScope: "measured" | "simulated";
   onSelectResource: (resource: Resource) => void;
 };
 
@@ -20,7 +21,7 @@ function amount(value: number) {
   return new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(value);
 }
 
-export default function IndustrialFacilityModel({ resources, facilityCount, recordCount, onSelectResource }: Props) {
+export default function IndustrialFacilityModel({ resources, facilityCount, recordCount, dataScope, onSelectResource }: Props) {
   const values = (Object.keys(resourceMeta) as Resource[]).map(resource => ({
     resource,
     item: resources.find(entry => entry.resource_type === resource),
@@ -29,7 +30,7 @@ export default function IndustrialFacilityModel({ resources, facilityCount, reco
 
   return (
     <div className="facility-visual" aria-label="Illustrated industrial facility with resource information panels">
-      <div className="facility-visual-topline"><span><i /> FACILITY SYSTEM MAP</span><span>DATA VIEW / NOT A LIVE SENSOR FEED</span></div>
+      <div className="facility-visual-topline"><span><i /> FACILITY SYSTEM MAP</span><span>{dataScope === "simulated" ? "SIMULATED SAMPLE / NOT OPERATIONAL DATA" : "MEASURED HISTORY / NOT A LIVE SENSOR FEED"}</span></div>
       <div className="facility-scene">
         <div className="facility-grid-floor" aria-hidden="true" />
         <svg className="facility-blueprint" viewBox="0 0 760 430" role="img" aria-label="Isometric illustration of an industrial facility with production halls, storage tanks, chimneys and connected utility pipelines">
