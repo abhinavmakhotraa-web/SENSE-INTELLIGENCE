@@ -29,6 +29,15 @@ class SavingsVerificationRequest(BaseModel):
     end_date: date
 
 
+
+class CarbonEstimateRequest(BaseModel):
+    resource_type: Literal["electricity", "water", "fuel"]
+    start_date: date
+    end_date: date
+    emission_factor_kg_co2e_per_unit: float = Field(gt=0, le=100000)
+    emission_factor_source: str = Field(min_length=3, max_length=300)
+
+
 class AdvisorQuestion(BaseModel):
     question: str = Field(min_length=3, max_length=1000)
 
@@ -376,3 +385,46 @@ def list_optimization_scenarios(
          "currency_code": run.parameters.get("currency_code")}
         for run in runs
     ]}
+
+
+@router.post("/carbon-estimate")
+def estimate_carbon_impact(
+    payload: CarbonEstimateRequest,
+    membership: OrganizationMembership = Depends(require_roles("owner", "admin", "analyst")),
+    db: Session = Depends(get_db),
+) -> dict:
+    start_at, end_at, start, end = _date_window(payload.start_date, payload.end_date)
+    rows = db.execute(
+        select(ConsumptionRecord.unit, func.sum(ConsumptionRecord.consumption_value).label("total"), func.count(ConsumptionRecord.id).label("records"))
+        .where(
+            ConsumptionRecord.organization_id == membership.organization_id,
+            ConsumptionRecord.resource_type == payload.resource_type,
+            ConsumptionRecord.data_source.in_(["uploaded", "user_entered"]),
+            ConsumptionRecord.timestamp >= start_at,
+            ConsumptionRecord.timestamp < end_at,
+        ).group_by(ConsumptionRecord.unit)
+    ).all()
+    if not rows:
+        raise HTTPException(status_code=422, detail="No measured records exist for the selected resource and period.")
+    if len(rows) != 1:
+        raise HTTPException(status_code=409, detail="The selected records contain multiple consumption units. Normalize units before applying one emission factor.")
+    unit, total, count = rows[0]
+    emissions = float(total or 0) * payload.emission_factor_kg_co2e_per_unit
+    result = {
+        "resource_type": payload.resource_type, "start_date": start.isoformat(), "end_date": end.isoformat(),
+        "consumption_total": float(total or 0), "consumption_unit": unit,
+        "emission_factor_kg_co2e_per_unit": payload.emission_factor_kg_co2e_per_unit,
+        "emission_factor_source": payload.emission_factor_source.strip(),
+        "estimated_emissions_kg_co2e": emissions, "estimated_emissions_tonnes_co2e": emissions / 1000,
+        "record_count": int(count), "data_source_scope": "uploaded and user-entered measured records",
+        "limitations": ["This is an estimate based on the emission factor entered by the user.", "The factor must match the resource, geography, reporting period, energy source and consumption unit.", "This estimate is not a verified greenhouse-gas inventory or regulatory disclosure."],
+    }
+    run = AnalysisRun(
+        organization_id=membership.organization_id, analysis_type="carbon_estimate",
+        model_name="UserSuppliedEmissionFactor", model_version="1.0", status="estimate_only",
+        parameters=result, total_records=int(count), groups_evaluated=1, anomalies_found=0,
+    )
+    db.add(run)
+    db.commit()
+    db.refresh(run)
+    return {"id": run.id, "created_at": run.created_at.isoformat(), **result}
