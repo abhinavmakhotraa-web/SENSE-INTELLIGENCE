@@ -13,7 +13,7 @@ class EmailDeliveryError(RuntimeError):
     """Raised when the configured transactional email provider rejects delivery."""
 
 
-def send_transactional_email(*, recipient: str, subject: str, html_content: str, text_content: str) -> None:
+def send_transactional_email(*, recipient: str, subject: str, html_content: str, text_content: str, attachments: list[dict[str, str]] | None = None) -> None:
     api_key = settings.brevo_api_key.strip()
     sender_name, sender_email = parseaddr(settings.email_from)
     if not api_key:
@@ -35,6 +35,7 @@ def send_transactional_email(*, recipient: str, subject: str, html_content: str,
                 "subject": subject,
                 "htmlContent": html_content,
                 "textContent": text_content,
+                **({"attachment": attachments} if attachments else {}),
             },
             timeout=httpx.Timeout(12.0, connect=5.0),
         )
