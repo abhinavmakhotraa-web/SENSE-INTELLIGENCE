@@ -146,3 +146,32 @@ def test_savings_verification_compares_post_period_measured_records(client):
     listed = client.get("/api/v1/intelligence/savings", headers=headers)
     assert listed.status_code == 200
     assert listed.json()["items"][0]["scenario_id"] == scenario_id
+
+
+def test_scenario_reports_simple_roi_and_payback_from_explicit_inputs(client):
+    account, headers = register(client, email="roi@example.com")
+    org_id = account["organizations"][0]["id"]
+    assert upload_history(client, headers, org_id).status_code == 201
+    response = client.post("/api/v1/analytics/optimization/scenario", headers=headers, json={
+        "facility_id": "plant-east", "resource_type": "water",
+        "start_date": "2026-03-01", "end_date": "2026-03-14",
+        "target_reduction_pct": 5, "unit_cost": 42.5, "currency_code": "INR",
+        "implementation_cost": 1000,
+    })
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["implementation_cost"] == 1000
+    assert result["estimated_simple_roi_pct"] == pytest.approx((result["estimated_cost_saving"] - 1000) / 1000 * 100)
+    assert result["estimated_payback_days"] == pytest.approx(1000 / result["estimated_cost_saving"] * result["observed_days"])
+
+
+def test_scenario_requires_unit_cost_for_roi_estimate(client):
+    account, headers = register(client, email="roi-validation@example.com")
+    org_id = account["organizations"][0]["id"]
+    assert upload_history(client, headers, org_id).status_code == 201
+    response = client.post("/api/v1/analytics/optimization/scenario", headers=headers, json={
+        "facility_id": "plant-east", "resource_type": "water",
+        "start_date": "2026-03-01", "end_date": "2026-03-14",
+        "target_reduction_pct": 5, "implementation_cost": 1000,
+    })
+    assert response.status_code == 422
