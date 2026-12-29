@@ -1126,3 +1126,30 @@ body:before{
 .intensity-table tbody tr:hover{background:rgba(229,157,103,.055)}
 .intensity-table td:nth-child(4){color:#f0bd91;font-variant-numeric:tabular-nums}
 .intensity-panel .forecast-hint{margin-top:13px}
+\n
+/* Industrial decision intelligence workspace */
+.intelligence-hub .intelligence-checks{display:grid;gap:0;margin-top:12px}
+.intelligence-check{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:13px;padding:15px 2px;border-bottom:1px solid rgba(156,184,218,.1)}
+.intelligence-check:last-child{border-bottom:0}
+.quality-indicator{width:8px;height:8px;border-radius:50%;box-shadow:0 0 12px currentColor}
+.quality-indicator.healthy{color:#86bba6;background:#86bba6}
+.quality-indicator.attention{color:#e6a66e;background:#e6a66e}
+.intelligence-check strong{font-size:12px;color:#e4edf5}
+.intelligence-check p{margin:4px 0 0;color:#91a1b3;font-size:11px;line-height:1.55}
+.intelligence-check>b{font-size:12px;color:#e9c29e;font-variant-numeric:tabular-nums}
+.intelligence-question{display:grid;gap:8px;margin:14px 0;color:#b9c7d6;font-size:11px}
+.intelligence-question textarea{width:100%;resize:vertical;min-height:66px;border:1px solid rgba(166,190,216,.18);border-radius:14px;background:rgba(12,22,32,.48);color:#e7eef6;padding:12px;font:inherit;line-height:1.55;outline:none}
+.intelligence-question textarea:focus{border-color:rgba(230,166,110,.5);box-shadow:0 0 0 3px rgba(230,166,110,.08)}
+.advisor-answer{margin-top:16px;padding:17px;border:1px solid rgba(230,166,110,.18);border-radius:16px;background:rgba(230,166,110,.045)}
+.advisor-answer>strong{font-size:12px;color:#edc39f}
+.advisor-answer p{font-size:13px;line-height:1.7;color:#dce5ed}
+.advisor-answer>span{font-size:10px;color:#8798aa}
+.advisor-evidence{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.advisor-evidence span{padding:7px 10px;border-radius:9px;background:rgba(160,185,210,.08);color:#b9c9d8;font-size:10px}
+.investigation-list{display:grid;gap:8px;margin-top:16px}
+.investigation-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px;border:1px solid rgba(156,184,218,.1);border-radius:13px;background:rgba(12,22,32,.28)}
+.investigation-row strong{font-size:11px;color:#e1eaf3}
+.investigation-row p{margin:5px 0;color:#a6b5c4;font-size:11px;line-height:1.5}
+.investigation-row small{font-size:9px;color:#7e90a3}
+.investigation-status{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;padding:6px 9px;border-radius:999px;background:rgba(230,166,110,.09);color:#e9bd96;font-size:9px;text-transform:uppercase;letter-spacing:.06em}
+@media(max-width:700px){.investigation-row{align-items:flex-start;flex-direction:column}.intelligence-check{gap:9px}.intelligence-check>b{font-size:11px}}
