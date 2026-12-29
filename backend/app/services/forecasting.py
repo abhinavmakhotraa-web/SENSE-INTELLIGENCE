@@ -102,6 +102,7 @@ def run_demand_forecast(
     model.fit(features[:split], targets[:split])
     evaluated = model.predict(features[split:])
     actual = targets[split:]
+    interval_radius = float(np.quantile(np.abs(actual - evaluated), 0.9))
     metrics = {
         "mae": float(mean_absolute_error(actual, evaluated)),
         "rmse": float(np.sqrt(mean_squared_error(actual, evaluated))),
