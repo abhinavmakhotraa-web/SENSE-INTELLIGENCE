@@ -259,12 +259,12 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
                 <div className="chart-wrap">
                   {loadingTrend ? <div className="chart-empty">Loading measured observations...</div> : trendError ? <div className="chart-empty chart-error">{trendError}</div> : chartData.length === 0 ? <div className="chart-empty">No measured {resourceMeta[resource].label.toLowerCase()} records exist in this date range.</div> :
                     <ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
-                      <defs><linearGradient id="usageGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#d98b54" stopOpacity={0.16} /><stop offset="95%" stopColor="#c8ff00" stopOpacity={0} /></linearGradient></defs>
-                      <CartesianGrid stroke="rgba(157,181,211,0.09)" vertical={false} />
-                      <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "#73849d", fontSize: 11 }} dy={12} />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fill: "#73849d", fontSize: 11 }} />
-                      <Tooltip contentStyle={{ background: "#101810", border: "1px solid rgba(155,190,220,.18)", borderRadius: 12, color: "#eaf5ff" }} formatter={(value) => [formatAmount(Number(value)), trend?.unit ?? ""]} />
-                      <Area type="monotone" dataKey="value" name="Consumption" stroke="#c8ff00" strokeWidth={2.5} fill="url(#usageGradient)" activeDot={{ r: 4, fill: "#d9824b", stroke: "#ffffff", strokeWidth: 2 }} />
+                      <defs><linearGradient id="usageGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#d98b54" stopOpacity={0.16} /><stop offset="95%" stopColor="#d9824b" stopOpacity={0} /></linearGradient></defs>
+                      <CartesianGrid stroke="rgba(91,106,121,0.13)" vertical={false} />
+                      <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "#89939d", fontSize: 11 }} dy={12} />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: "#89939d", fontSize: 11 }} />
+                      <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid rgba(91,106,121,.16)", borderRadius: 12, color: "#35404b" }} formatter={(value) => [formatAmount(Number(value)), trend?.unit ?? ""]} />
+                      <Area type="monotone" dataKey="value" name="Consumption" stroke="#d9824b" strokeWidth={2.5} fill="url(#usageGradient)" activeDot={{ r: 4, fill: "#d9824b", stroke: "#ffffff", strokeWidth: 2 }} />
                     </AreaChart></ResponsiveContainer>}
                 </div>
                 <div className="chart-foot"><span><i className="tiny-dot" /> Persisted operational records</span><span>{trend?.points.reduce((sum, point) => sum + point.record_count, 0) ?? 0} observations in range</span></div>
