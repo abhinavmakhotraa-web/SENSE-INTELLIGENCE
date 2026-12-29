@@ -19,6 +19,9 @@ class ForecastRunRead(BaseModel):
     resource_type: ResourceType
     facility_id: str
     unit: str
+    production_adjusted: bool = False
+    production_unit: str | None = None
+    data_scope: Literal["measured", "simulated"] = "measured"
     model_name: str
     model_version: str
     status: Literal["completed"]
