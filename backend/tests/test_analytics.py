@@ -145,3 +145,66 @@ def test_resource_intensity_rejects_invalid_date_range(client):
         headers=headers,
     )
     assert response.status_code == 422
+
+
+def test_data_quality_reports_missing_operational_context(client):
+    account, headers = register(client)
+    org_id = account["organizations"][0]["id"]
+    upload(client, headers, org_id, [
+        {**row(org_id, "quality-1"), "department": "Assembly", "production_volume": 10, "production_unit": "units"},
+        row(org_id, "quality-2", value=12, day="2026-01-02"),
+    ])
+    response = client.get(
+        "/api/v1/intelligence/data-quality?start_date=2026-01-01&end_date=2026-01-02",
+        headers=headers,
+    )
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["total_records"] == 2
+    assert payload["measured_records"] == 2
+    checks = {item["key"]: item for item in payload["checks"]}
+    assert checks["production_coverage"]["affected_records"] == 1
+    assert checks["department_coverage"]["affected_records"] == 1
+    assert payload["data_quality_score"] is not None
+
+
+def test_industrial_advisor_uses_measured_workspace_evidence(client):
+    account, headers = register(client)
+    org_id = account["organizations"][0]["id"]
+    upload(client, headers, org_id, [
+        row(org_id, "advisor-e", value=120),
+        row(org_id, "advisor-w", resource="water", value=30, unit="m3"),
+    ])
+    response = client.post(
+        "/api/v1/intelligence/advisor",
+        headers=headers,
+        json={"question": "Which resource has the highest measured total?"},
+    )
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert payload["supported"] is True
+    assert "electricity" in payload["answer"]
+    assert payload["data_scope"] == "uploaded and user-entered measured records"
+
+
+def test_facility_benchmark_only_compares_matching_units(client):
+    account, headers = register(client)
+    org_id = account["organizations"][0]["id"]
+    records = [
+        {**row(org_id, "benchmark-a", value=20), "production_volume": 10, "production_unit": "units"},
+        {**row(org_id, "benchmark-b", value=40, day="2026-01-02"), "production_volume": 10, "production_unit": "units"},
+        {**row(org_id, "benchmark-c", value=1, unit="mwh", day="2026-01-03"), "production_volume": 10, "production_unit": "units"},
+    ]
+    records[1]["facility_id"] = "plant-b"
+    uploaded = upload(client, headers, org_id, records)
+    assert uploaded.status_code == 201, uploaded.text
+    response = client.get(
+        "/api/v1/intelligence/benchmark?resource_type=electricity&start_date=2026-01-01&end_date=2026-01-03",
+        headers=headers,
+    )
+    assert response.status_code == 200, response.text
+    payload = response.json()
+    assert len(payload["benchmarks"]) == 3
+    kwh = [item for item in payload["benchmarks"] if item["consumption_unit"] == "kwh"]
+    assert len(kwh) == 2
+    assert all(item["peer_count"] == 2 for item in kwh)
