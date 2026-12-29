@@ -319,3 +319,60 @@ def list_savings_verifications(
         AnalysisRun.analysis_type == "savings_verification",
     ).order_by(AnalysisRun.created_at.desc()).limit(200)).all()
     return {"items": [{"id": run.id, "created_at": run.created_at.isoformat(), **run.parameters} for run in runs]}
+
+
+@router.get("/anomalies")
+def list_anomaly_findings(
+    membership: OrganizationMembership = Depends(get_current_membership),
+    db: Session = Depends(get_db),
+) -> dict:
+    findings = db.execute(
+        select(AnomalyFinding, AnalysisRun.created_at)
+        .join(AnalysisRun, AnomalyFinding.analysis_run_id == AnalysisRun.id)
+        .where(AnalysisRun.organization_id == membership.organization_id)
+        .order_by(AnomalyFinding.observed_at.desc()).limit(300)
+    ).all()
+    events = db.scalars(select(AnalysisRun).where(
+        AnalysisRun.organization_id == membership.organization_id,
+        AnalysisRun.analysis_type == "investigation_event",
+    ).order_by(AnalysisRun.created_at.desc()).limit(500)).all()
+    latest: dict[str, dict] = {}
+    for event in events:
+        finding_id = event.parameters.get("finding_id")
+        if finding_id and finding_id not in latest:
+            latest[finding_id] = event.parameters
+    return {"items": [
+        {
+            "id": finding.id, "record_id": finding.record_id,
+            "facility_id": finding.facility_id, "resource_type": finding.resource_type,
+            "unit": finding.unit, "observed_at": finding.observed_at.isoformat(),
+            "observed_value": finding.observed_value, "rolling_median": finding.rolling_median,
+            "anomaly_score": finding.anomaly_score, "robust_z_score": finding.robust_z_score,
+            "severity": finding.severity, "explanation": finding.explanation,
+            "investigation_status": latest.get(finding.id, {}).get("status", "open"),
+            "assignee_user_id": latest.get(finding.id, {}).get("assignee_user_id"),
+        } for finding, _created_at in findings
+    ]}
+
+
+@router.get("/scenarios")
+def list_optimization_scenarios(
+    membership: OrganizationMembership = Depends(get_current_membership),
+    db: Session = Depends(get_db),
+) -> dict:
+    runs = db.scalars(select(AnalysisRun).where(
+        AnalysisRun.organization_id == membership.organization_id,
+        AnalysisRun.analysis_type == "optimization_scenario",
+    ).order_by(AnalysisRun.created_at.desc()).limit(200)).all()
+    return {"items": [
+        {"id": run.id, "created_at": run.created_at.isoformat(),
+         "facility_id": run.parameters.get("facility_id"),
+         "resource_type": run.parameters.get("resource_type"),
+         "start_date": run.parameters.get("start_date"),
+         "end_date": run.parameters.get("end_date"),
+         "baseline_consumption": run.parameters.get("baseline_consumption"),
+         "unit": run.parameters.get("unit"),
+         "estimated_cost_saving": run.parameters.get("estimated_cost_saving"),
+         "currency_code": run.parameters.get("currency_code")}
+        for run in runs
+    ]}
