@@ -19,6 +19,8 @@ export default function Forecasting({ session }: Props) {
   const [horizon, setHorizon] = useState(7);
   const [unitCost, setUnitCost] = useState("");
   const [currency, setCurrency] = useState("INR");
+  const [productionAdjusted, setProductionAdjusted] = useState(false);
+  const [includeSimulated, setIncludeSimulated] = useState(false);
   const [run, setRun] = useState<ForecastRun | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -33,7 +35,7 @@ export default function Forecasting({ session }: Props) {
     setRun(null);
     try {
       const result = await api.runForecast(
-        session.access_token, organizationId, facilityId.trim(), resource, horizon,
+        session.access_token, organizationId, facilityId.trim(), resource, horizon, productionAdjusted, includeSimulated,
       );
       setRun(result);
       window.dispatchEvent(new CustomEvent("sense-motion-event", { detail: { type: "forecast" } }));
@@ -69,20 +71,24 @@ export default function Forecasting({ session }: Props) {
           <label>Cost per unit (optional)<input type="number" min="0" step="any" value={unitCost} onChange={event => setUnitCost(event.target.value)} placeholder="Your tariff / unit"/></label>
           {unitCost.trim() && <label>Currency code<input maxLength={3} value={currency} onChange={event => setCurrency(event.target.value.toUpperCase())}/></label>}
         </div>
-        <p className="forecast-hint">Requires at least 45 consecutive daily observations in one unit. Missing days and mixed units are rejected rather than silently imputed or combined.</p>
+        <div className="forecast-mode-options">
+          <label className="forecast-mode-toggle"><input type="checkbox" checked={productionAdjusted} onChange={event=>setProductionAdjusted(event.target.checked)}/> Forecast resource intensity per production unit</label>
+          <label className="forecast-mode-toggle"><input type="checkbox" checked={includeSimulated} onChange={event=>setIncludeSimulated(event.target.checked)}/> Use explicitly simulated starter data</label>
+        </div>
+        <p className="forecast-hint">{productionAdjusted ? "Intensity mode requires a positive production volume on every record and one consistent production unit. It forecasts resource per production unit, not absolute future consumption." : "Requires at least 45 consecutive daily observations in one unit. Missing days and mixed units are rejected rather than silently imputed or combined."} {includeSimulated ? "SIMULATED DATA MODE: this result is for interface exploration only and must not be used for operational decisions." : "Measured records only."}</p>
         <button className="primary-button upload-action" disabled={busy || !facilityId.trim()} onClick={generateForecast}>{busy ? <><RefreshCw size={15} className="spin" /> Evaluating history...</> : <><TrendingUp size={16} /> Generate forecast</>}</button>
         {error && <div className="import-error" role="alert"><AlertCircle size={17} />{error}</div>}
       </div>
       {run && <>
         <div className="forecast-metrics">
-          {unitCost.trim() && Number.isFinite(Number(unitCost)) && Number(unitCost) >= 0 && <div className="metric-card glass-panel"><span className="metric-label">Estimated forecast cost</span><div className="metric-value">{amount(run.forecast.reduce((sum, point) => sum + point.predicted_consumption, 0) * Number(unitCost))}<small>{currency}</small></div><div className="metric-foot">User-entered unit cost · {run.forecast_horizon_days} days</div></div>}
+          {!productionAdjusted && unitCost.trim() && Number.isFinite(Number(unitCost)) && Number(unitCost) >= 0 && <div className="metric-card glass-panel"><span className="metric-label">Estimated forecast cost</span><div className="metric-value">{amount(run.forecast.reduce((sum, point) => sum + point.predicted_consumption, 0) * Number(unitCost))}<small>{currency}</small></div><div className="metric-foot">User-entered unit cost · {run.forecast_horizon_days} days</div></div>}
           <div className="metric-card glass-panel"><span className="metric-label">Mean absolute error</span><div className="metric-value">{amount(run.metrics.mae)}<small>{run.unit}</small></div><div className="metric-foot">Chronological holdout</div></div>
           <div className="metric-card glass-panel"><span className="metric-label">Root mean squared error</span><div className="metric-value">{amount(run.metrics.rmse)}<small>{run.unit}</small></div><div className="metric-foot">Chronological holdout</div></div>
           <div className="metric-card glass-panel"><span className="metric-label">R² score</span><div className="metric-value">{run.metrics.r2 === null ? "N/A" : run.metrics.r2.toFixed(3)}</div><div className="metric-foot">Evaluation fit, not a guarantee</div></div>
         </div>
         <section className="chart-card glass-panel forecast-chart">
-          <div className="card-heading"><div><span className="section-kicker">MODEL OUTPUT</span><h3>{run.facility_id} · {run.resource_type}</h3><p>{run.training_observations} training observations · {run.evaluation_observations} evaluation observations · {run.model_name} v{run.model_version}</p></div><span className="subtle-select"><CalendarDays size={14} /> Next {run.forecast_horizon_days} days</span></div>
-          <div className="chart-legend"><span className="legend-mark" /> Predicted consumption and empirical holdout-error envelope <span className="legend-unit">· {run.unit}</span></div>
+          <div className="card-heading"><div><span className="section-kicker">MODEL OUTPUT · {run.data_scope === "simulated" ? "SIMULATED" : "MEASURED"}</span><h3>{run.facility_id} · {run.resource_type}</h3><p>{run.production_adjusted ? "Production-adjusted resource intensity" : "Absolute resource consumption"} · {run.training_observations} training observations · {run.evaluation_observations} evaluation observations · {run.model_name} v{run.model_version}</p></div><span className="subtle-select"><CalendarDays size={14} /> Next {run.forecast_horizon_days} days</span></div>
+          <div className="chart-legend"><span className="legend-mark" /> {run.production_adjusted ? "Predicted resource intensity and empirical holdout-error envelope" : "Predicted consumption and empirical holdout-error envelope"} <span className="legend-unit">· {run.unit}</span></div>
           <div className="chart-wrap">
             <ResponsiveContainer width="100%" height="100%"><AreaChart data={chartData} margin={{ top: 12, right: 8, left: -18, bottom: 0 }}>
               <defs><linearGradient id="forecastGradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#c8ff00" stopOpacity={0.3} /><stop offset="95%" stopColor="#c8ff00" stopOpacity={0} /></linearGradient></defs>
