@@ -21,7 +21,8 @@ export default function IntelligenceHub({ session }: Props) {
   const [investigationStatus, setInvestigationStatus] = useState<"open" | "in_progress" | "resolved">("open");
   const [assigneeId, setAssigneeId] = useState("");
   const [investigationNote, setInvestigationNote] = useState("");
-  const [investigations, setInvestigations] = useState<InvestigationItem[]>([]);\n  const [findings, setFindings] = useState<InvestigationFinding[]>([]);\n  const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
+  const [investigations, setInvestigations] = useState<InvestigationItem[]>([]);
+  const [findings, setFindings] = useState<InvestigationFinding[]>([]);\n  const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
   const [scenarioId, setScenarioId] = useState("");
   const [verificationStart, setVerificationStart] = useState("");
   const [verificationEnd, setVerificationEnd] = useState("");
