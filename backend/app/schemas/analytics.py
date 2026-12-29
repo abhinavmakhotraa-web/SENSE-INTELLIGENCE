@@ -11,11 +11,16 @@ class ResourceSummary(BaseModel):
     unit: str
     total_consumption: float
     record_count: int
+    data_scope: Literal["measured", "simulated"] = "measured"
 
 
 class DashboardSummary(BaseModel):
     record_count: int
+    measured_record_count: int
+    simulated_record_count: int
     facility_count: int
+    measured_facility_count: int
+    simulated_facility_count: int
     latest_record_at: datetime | None
     resources: list[ResourceSummary]
     data_status: Literal["ready", "empty"]
