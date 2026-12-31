@@ -1,9 +1,9 @@
-import { ArrowRight, Building2, CircleUserRound, Database, KeyRound, LockKeyhole, LogIn, ShieldCheck, UsersRound, Plus, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Building2, CircleUserRound, Database, KeyRound, LockKeyhole, LogIn, ShieldCheck, UsersRound, Plus, CheckCircle2, Trash2 } from "lucide-react";
 import type { AuthSession } from "../lib/api";
 
-type Props = { session: AuthSession; accounts: AuthSession[]; onSelectAccount: (account: AuthSession) => void; onReturnToWelcome: () => void; onSwitchAccount: () => void };
+type Props = { session: AuthSession; accounts: AuthSession[]; onSelectAccount: (account: AuthSession) => void; onRemoveAccount: (userId: string) => void; onReturnToWelcome: () => void; onSwitchAccount: () => void };
 
-export default function Settings({ session, accounts, onSelectAccount, onReturnToWelcome, onSwitchAccount }: Props) {
+export default function Settings({ session, accounts, onSelectAccount, onRemoveAccount, onReturnToWelcome, onSwitchAccount }: Props) {
   const organization = session.organizations[0];
   return (
     <section className="data-page">
@@ -25,10 +25,11 @@ export default function Settings({ session, accounts, onSelectAccount, onReturnT
             <div className="saved-account-avatar">{account.full_name.slice(0, 1).toUpperCase()}</div>
             <div className="saved-account-identity"><strong>{account.full_name}</strong><span>{account.email}</span></div>
             {account.user_id === session.user_id ? <span className="saved-account-current"><CheckCircle2 size={14}/> Current</span> : <button type="button" className="secondary-button" onClick={() => onSelectAccount(account)}>Switch <ArrowRight size={14}/></button>}
+            <button type="button" className="secondary-button saved-account-remove" aria-label={`Remove ${account.email}`} onClick={() => onRemoveAccount(account.user_id)}><Trash2 size={14}/> Remove</button>
           </div>)}
           <button type="button" className="secondary-button saved-account-add" onClick={onSwitchAccount}><Plus size={15}/> Add another account</button>
         </div>
-        <p className="account-security-note"><LockKeyhole size={14}/> Signed-in sessions are kept only for this browser tab session. Switching uses the existing session; expired sessions require signing in again.</p>
+        <p className="account-security-note"><LockKeyhole size={14}/> Removing an account only clears its saved session from this browser tab; it does not delete the SENSE account or organization data. Removing the active account switches to another saved account when available.</p>
       </section>
       <div className="settings-grid">
         <article className="data-guidance glass-panel settings-card"><div className="settings-icon"><CircleUserRound size={19}/></div><span className="section-kicker">SIGNED-IN ACCOUNT</span><h3>{session.full_name}</h3><p>{session.email}</p><div className="settings-detail"><span>Account ID</span><code>{session.user_id}</code></div></article>
