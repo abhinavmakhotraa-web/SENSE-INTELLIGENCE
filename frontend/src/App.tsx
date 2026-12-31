@@ -389,7 +389,7 @@ function App() {
     setAuthMode("login");
     setShowAuth(true);
   }
-  if (session && window.location.pathname !== "/reset-password") return <WorkspaceApp session={session} accounts={accounts} onSelectAccount={selectAccount} onLogout={logout} onSwitchAccount={switchAccount} />;
+  if (session && !showAuth && window.location.pathname !== "/reset-password") return <WorkspaceApp session={session} accounts={accounts} onSelectAccount={selectAccount} onLogout={logout} onSwitchAccount={switchAccount} />;
   if (!showAuth && window.location.pathname !== "/reset-password") return <EntryScreen onLogin={() => { setAuthMode("login"); setShowAuth(true); }} onGetStarted={() => { setAuthMode("register"); setShowAuth(true); }} />;
   return <AuthScreen initialMode={authMode} onBack={() => setShowAuth(false)} onAuthenticated={authenticate} />;
 }
