@@ -199,7 +199,7 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount, accounts, onSelectAc
       <main className="main-area spatial-main">
         <div className="content-wrap page-transition" key={activeNav}>
 
-          {activeNav === "Settings" ? <><span className="workspace-identity-a11y">{organization.name}</span><Settings session={session} accounts={accounts} onSelectAccount={onSelectAccount} onReturnToWelcome={onLogout} onSwitchAccount={onSwitchAccount} /></> : activeNav === "Data management" ? <DataManagement session={session} /> : activeNav === "Forecasting" ? <Forecasting session={session} /> : activeNav === "Resource analytics" ? <ResourceAnalytics session={session} /> : activeNav === "Anomaly detection" ? <AnomalyDetection session={session} /> : activeNav === "Optimization" ? <Optimization session={session} /> : activeNav === "Reports" ? <Reports session={session} /> : activeNav === "Industrial intelligence" ? <IntelligenceHub session={session} /> : activeNav === "Overview" ? <>
+          {activeNav === "Settings" ? <><span className="workspace-identity-a11y">{organization.name}</span><Settings session={session} accounts={accounts} onSelectAccount={onSelectAccount} onRemoveAccount={removeAccount} onReturnToWelcome={onLogout} onSwitchAccount={onSwitchAccount} /></> : activeNav === "Data management" ? <DataManagement session={session} /> : activeNav === "Forecasting" ? <Forecasting session={session} /> : activeNav === "Resource analytics" ? <ResourceAnalytics session={session} /> : activeNav === "Anomaly detection" ? <AnomalyDetection session={session} /> : activeNav === "Optimization" ? <Optimization session={session} /> : activeNav === "Reports" ? <Reports session={session} /> : activeNav === "Industrial intelligence" ? <IntelligenceHub session={session} /> : activeNav === "Overview" ? <>
             <section className="welcome-row reveal reveal-1">
               <div><div className="eyebrow"><span className="eyebrow-line" /> INDUSTRIAL RESOURCE INTELLIGENCE</div><h1>Welcome, <span>{session.full_name.split(" ")[0]}.</span></h1><p className="welcome-subtitle">Your operational picture, built from your organization's data.</p></div>
               <div className="welcome-actions"><div className="date-pill"><span className="date-dot" /> {todayLabel}</div><button className="primary-button" onClick={() => setActiveNav("Data management")}><UploadCloud size={16} /> Import data</button></div>
@@ -385,6 +385,20 @@ function App() {
     sessionStorage.removeItem("sense-intelligence-session");
     setSession(null);
     setShowAuth(false);
+  }
+  function removeAccount(userId: string) {
+    const account = accounts.find(item => item.user_id === userId);
+    if (!account || !window.confirm(`Remove ${account.email} from the accounts saved in this browser tab? This will not delete the SENSE account or its organization data.`)) return;
+    const remaining = accounts.filter(item => item.user_id !== userId);
+    persistAccounts(remaining);
+    if (session?.user_id === userId) {
+      if (remaining.length > 0) selectAccount(remaining[0]);
+      else {
+        sessionStorage.removeItem("sense-intelligence-session");
+        setSession(null);
+        setShowAuth(false);
+      }
+    }
   }
   function switchAccount() {
     setAuthMode("login");
