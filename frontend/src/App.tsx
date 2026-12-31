@@ -52,7 +52,7 @@ function getResourceSummary(items: ResourceSummary[], resource: Resource) {
   return items.filter(item => item.resource_type === resource);
 }
 
-function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSession; onLogout: () => void; onSwitchAccount: () => void }) {
+function WorkspaceApp({ session, onLogout, onSwitchAccount, accounts, onSelectAccount }: { session: AuthSession; onLogout: () => void; onSwitchAccount: () => void; accounts: AuthSession[]; onSelectAccount: (account: AuthSession) => void }) {
   const organization = session.organizations[0];
   const [activeNav, setActiveNav] = useState("Overview");
   const [resource, setResource] = useState<Resource>("electricity");
@@ -199,7 +199,7 @@ function WorkspaceApp({ session, onLogout, onSwitchAccount }: { session: AuthSes
       <main className="main-area spatial-main">
         <div className="content-wrap page-transition" key={activeNav}>
 
-          {activeNav === "Settings" ? <><span className="workspace-identity-a11y">{organization.name}</span><Settings session={session} onReturnToWelcome={onLogout} onSwitchAccount={onSwitchAccount} /></> : activeNav === "Data management" ? <DataManagement session={session} /> : activeNav === "Forecasting" ? <Forecasting session={session} /> : activeNav === "Resource analytics" ? <ResourceAnalytics session={session} /> : activeNav === "Anomaly detection" ? <AnomalyDetection session={session} /> : activeNav === "Optimization" ? <Optimization session={session} /> : activeNav === "Reports" ? <Reports session={session} /> : activeNav === "Industrial intelligence" ? <IntelligenceHub session={session} /> : activeNav === "Overview" ? <>
+          {activeNav === "Settings" ? <><span className="workspace-identity-a11y">{organization.name}</span><Settings session={session} accounts={accounts} onSelectAccount={onSelectAccount} onReturnToWelcome={onLogout} onSwitchAccount={onSwitchAccount} /></> : activeNav === "Data management" ? <DataManagement session={session} /> : activeNav === "Forecasting" ? <Forecasting session={session} /> : activeNav === "Resource analytics" ? <ResourceAnalytics session={session} /> : activeNav === "Anomaly detection" ? <AnomalyDetection session={session} /> : activeNav === "Optimization" ? <Optimization session={session} /> : activeNav === "Reports" ? <Reports session={session} /> : activeNav === "Industrial intelligence" ? <IntelligenceHub session={session} /> : activeNav === "Overview" ? <>
             <section className="welcome-row reveal reveal-1">
               <div><div className="eyebrow"><span className="eyebrow-line" /> INDUSTRIAL RESOURCE INTELLIGENCE</div><h1>Welcome, <span>{session.full_name.split(" ")[0]}.</span></h1><p className="welcome-subtitle">Your operational picture, built from your organization's data.</p></div>
               <div className="welcome-actions"><div className="date-pill"><span className="date-dot" /> {todayLabel}</div><button className="primary-button" onClick={() => setActiveNav("Data management")}><UploadCloud size={16} /> Import data</button></div>
@@ -345,6 +345,18 @@ function EntryScreen({ onLogin, onGetStarted }: { onLogin: () => void; onGetStar
 }
 
 function App() {
+  const [accounts, setAccounts] = useState<AuthSession[]>(() => {
+    try {
+      const stored = sessionStorage.getItem("sense-intelligence-sessions");
+      const list = stored ? JSON.parse(stored) as AuthSession[] : [];
+      const current = sessionStorage.getItem("sense-intelligence-session");
+      if (current) {
+        const active = JSON.parse(current) as AuthSession;
+        if (!list.some(item => item.user_id === active.user_id)) list.push(active);
+      }
+      return list.filter(item => item && item.access_token && item.organizations?.length);
+    } catch { return []; }
+  });
   const [session, setSession] = useState<AuthSession | null>(() => {
     const stored = sessionStorage.getItem("sense-intelligence-session");
     if (!stored) return null;
@@ -352,10 +364,21 @@ function App() {
   });
   const [showAuth, setShowAuth] = useState(() => window.location.pathname === "/reset-password");
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
+  function persistAccounts(next: AuthSession[]) {
+    setAccounts(next);
+    sessionStorage.setItem("sense-intelligence-sessions", JSON.stringify(next));
+  }
   function authenticate(next: AuthSession) {
     if (!next.organizations.length) return;
+    const updated = [...accounts.filter(item => item.user_id !== next.user_id), next];
+    persistAccounts(updated);
     sessionStorage.setItem("sense-intelligence-session", JSON.stringify(next));
     setSession(next);
+  }
+  function selectAccount(next: AuthSession) {
+    sessionStorage.setItem("sense-intelligence-session", JSON.stringify(next));
+    setSession(next);
+    setShowAuth(false);
   }
   function logout() {
     sessionStorage.removeItem("sense-intelligence-session");
@@ -363,12 +386,10 @@ function App() {
     setShowAuth(false);
   }
   function switchAccount() {
-    sessionStorage.removeItem("sense-intelligence-session");
-    setSession(null);
     setAuthMode("login");
     setShowAuth(true);
   }
-  if (session && window.location.pathname !== "/reset-password") return <WorkspaceApp session={session} onLogout={logout} onSwitchAccount={switchAccount} />;
+  if (session && window.location.pathname !== "/reset-password") return <WorkspaceApp session={session} accounts={accounts} onSelectAccount={selectAccount} onLogout={logout} onSwitchAccount={switchAccount} />;
   if (!showAuth && window.location.pathname !== "/reset-password") return <EntryScreen onLogin={() => { setAuthMode("login"); setShowAuth(true); }} onGetStarted={() => { setAuthMode("register"); setShowAuth(true); }} />;
   return <AuthScreen initialMode={authMode} onBack={() => setShowAuth(false)} onAuthenticated={authenticate} />;
 }
