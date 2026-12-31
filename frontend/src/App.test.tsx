@@ -34,7 +34,7 @@ function jsonResponse(body: unknown, status = 200) {
 function mockApi(importResponse?: unknown) {
   return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const url = String(input);
-    if (url.endsWith("/auth/login")) return jsonResponse(authResponse);
+    if (url.endsWith("/auth/login") || url.endsWith("/auth/register")) return jsonResponse(authResponse);
     if (url.endsWith("/analytics/summary")) return jsonResponse(emptySummary);
     if (url.includes("/analytics/trend")) return jsonResponse(emptyTrend);
     if (url.includes("/analytics/anomalies/run")) return jsonResponse({
@@ -145,5 +145,12 @@ it("opens authentication when adding another account from Settings", async () =>
 
   fireEvent.click(screen.getByRole("button", { name: /add another account/i }));
   expect(await screen.findByRole("heading", { name: /welcome back/i })).toBeInTheDocument();
-  expect(screen.getByLabelText(/email address/i)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("tab", { name: /sign up/i }));
+  fireEvent.change(screen.getByLabelText(/full name/i), { target: { value: "Second Operator" } });
+  fireEvent.change(screen.getByLabelText(/organization/i), { target: { value: "Second Factory" } });
+  fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "second@example.com" } });
+  fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: "second-account-password" } });
+  fireEvent.click(screen.getByRole("button", { name: /create workspace/i }));
+  expect(await screen.findByText(/no operational records yet/i)).toBeInTheDocument();
+  expect(sessionStorage.getItem("sense-intelligence-session")).toContain("test-access-token");
 });
