@@ -77,7 +77,7 @@ describe("SENSE INTELLIGENCE real-data application", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /^log in$/i }));
     fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "operator@example.com" } });
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "test-password" } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: "test-password" } });
     fireEvent.click(screen.getByRole("button", { name: /log in to workspace/i }));
 
     expect(await screen.findByText(/no operational records yet/i)).toBeInTheDocument();
@@ -90,7 +90,7 @@ describe("SENSE INTELLIGENCE real-data application", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /^log in$/i }));
     fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "operator@example.com" } });
-    fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "test-password" } });
+    fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: "test-password" } });
     fireEvent.click(screen.getByRole("button", { name: /log in to workspace/i }));
     await screen.findByText(/no operational records yet/i);
 
@@ -110,7 +110,7 @@ it("runs anomaly detection using the authenticated workspace API", async () => {
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: /^log in$/i }));
   fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "operator@example.com" } });
-  fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "test-password" } });
+  fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: "test-password" } });
   fireEvent.click(screen.getByRole("button", { name: /log in to workspace/i }));
   await screen.findByText(/no operational records yet/i);
   fireEvent.click(screen.getByRole("button", { name: /run anomaly analysis/i }));
@@ -124,7 +124,7 @@ it("shows account and workspace settings from the authenticated session", async 
   render(<App />);
   fireEvent.click(screen.getByRole("button", { name: /^log in$/i }));
   fireEvent.change(screen.getByLabelText(/email address/i), { target: { value: "operator@example.com" } });
-  fireEvent.change(screen.getByLabelText(/password/i), { target: { value: "test-password" } });
+  fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: "test-password" } });
   fireEvent.click(screen.getByRole("button", { name: /log in to workspace/i }));
   await screen.findByText(/no operational records yet/i);
   fireEvent.click(screen.getByRole("button", { name: /settings/i }));
