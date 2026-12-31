@@ -133,3 +133,17 @@ it("shows account and workspace settings from the authenticated session", async 
   expect(screen.getAllByText("Test Manufacturing").length).toBeGreaterThanOrEqual(2);
   expect(screen.getByText(organizationId)).toBeInTheDocument();
 });
+
+it("opens authentication when adding another account from Settings", async () => {
+  mockApi();
+  sessionStorage.setItem("sense-intelligence-session", JSON.stringify(authResponse));
+  sessionStorage.setItem("sense-intelligence-sessions", JSON.stringify([authResponse]));
+  render(<App />);
+  await screen.findByText(/no operational records yet/i);
+  fireEvent.click(screen.getByRole("button", { name: /settings/i }));
+  expect(await screen.findByRole("heading", { name: /account and workspace settings/i })).toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole("button", { name: /add another account/i }));
+  expect(await screen.findByRole("heading", { name: /welcome back/i })).toBeInTheDocument();
+  expect(screen.getByLabelText(/email address/i)).toBeInTheDocument();
+});
