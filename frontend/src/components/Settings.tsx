@@ -1,9 +1,9 @@
-import { ArrowRight, Building2, CircleUserRound, Database, KeyRound, LockKeyhole, LogIn, ShieldCheck, UsersRound } from "lucide-react";
+import { ArrowRight, Building2, CircleUserRound, Database, KeyRound, LockKeyhole, LogIn, ShieldCheck, UsersRound, Plus, CheckCircle2 } from "lucide-react";
 import type { AuthSession } from "../lib/api";
 
-type Props = { session: AuthSession; onReturnToWelcome: () => void; onSwitchAccount: () => void };
+type Props = { session: AuthSession; accounts: AuthSession[]; onSelectAccount: (account: AuthSession) => void; onReturnToWelcome: () => void; onSwitchAccount: () => void };
 
-export default function Settings({ session, onReturnToWelcome, onSwitchAccount }: Props) {
+export default function Settings({ session, accounts, onSelectAccount, onReturnToWelcome, onSwitchAccount }: Props) {
   const organization = session.organizations[0];
   return (
     <section className="data-page">
@@ -16,10 +16,19 @@ export default function Settings({ session, onReturnToWelcome, onSwitchAccount }
           <button type="button" className="secondary-button" onClick={onReturnToWelcome}><LogIn size={15}/> Login <ArrowRight size={14}/></button>
         </div>
         <div className="account-action-row">
-          <div><strong>Switch account</strong><span>End this session and open the login screen for another account.</span></div>
+          <div><strong>Switch account</strong><span>Choose an account already signed in on this browser, or add another account.</span></div>
           <button type="button" className="secondary-button" onClick={onSwitchAccount}><UsersRound size={15}/> Switch account <ArrowRight size={14}/></button>
         </div>
-        <p className="account-security-note"><LockKeyhole size={14}/> The remember option stores only your email address on this device, never your password.</p>
+        <div className="saved-account-list">
+          <div className="saved-account-heading"><strong>Accounts on this device</strong><span>{accounts.length} saved session{accounts.length === 1 ? "" : "s"}</span></div>
+          {accounts.map(account => <div className="saved-account-row" key={account.user_id}>
+            <div className="saved-account-avatar">{account.full_name.slice(0, 1).toUpperCase()}</div>
+            <div className="saved-account-identity"><strong>{account.full_name}</strong><span>{account.email}</span></div>
+            {account.user_id === session.user_id ? <span className="saved-account-current"><CheckCircle2 size={14}/> Current</span> : <button type="button" className="secondary-button" onClick={() => onSelectAccount(account)}>Switch <ArrowRight size={14}/></button>}
+          </div>)}
+          <button type="button" className="secondary-button saved-account-add" onClick={onSwitchAccount}><Plus size={15}/> Add another account</button>
+        </div>
+        <p className="account-security-note"><LockKeyhole size={14}/> Signed-in sessions are kept only for this browser tab session. Switching uses the existing session; expired sessions require signing in again.</p>
       </section>
       <div className="settings-grid">
         <article className="data-guidance glass-panel settings-card"><div className="settings-icon"><CircleUserRound size={19}/></div><span className="section-kicker">SIGNED-IN ACCOUNT</span><h3>{session.full_name}</h3><p>{session.email}</p><div className="settings-detail"><span>Account ID</span><code>{session.user_id}</code></div></article>
