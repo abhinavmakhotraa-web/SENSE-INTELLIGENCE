@@ -374,6 +374,7 @@ function App() {
     persistAccounts(updated);
     sessionStorage.setItem("sense-intelligence-session", JSON.stringify(next));
     setSession(next);
+    setShowAuth(false);
   }
   function selectAccount(next: AuthSession) {
     sessionStorage.setItem("sense-intelligence-session", JSON.stringify(next));
