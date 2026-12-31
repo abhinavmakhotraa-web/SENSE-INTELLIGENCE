@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { Activity, ArrowRight, Factory, LockKeyhole, Mail, UserRound, ArrowLeft, ShieldCheck } from "lucide-react";
+import { Activity, ArrowRight, Factory, LockKeyhole, Mail, UserRound, ArrowLeft, ShieldCheck, Eye, EyeOff } from "lucide-react";
 import { api } from "../lib/api";
 import type { AuthSession } from "../lib/api";
 
@@ -18,6 +18,7 @@ export default function AuthScreen({ onAuthenticated, initialMode = "login", onB
   const [organizationName, setOrganizationName] = useState("");
   const [email, setEmail] = useState(rememberedEmail);
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [resetToken] = useState(() => new URLSearchParams(window.location.search).get("token") ?? "");
   const [rememberEmail, setRememberEmail] = useState(Boolean(rememberedEmail()));
   const [error, setError] = useState("");
@@ -95,15 +96,15 @@ export default function AuthScreen({ onAuthenticated, initialMode = "login", onB
               <label>Organization<div className="auth-input"><Factory size={16}/><input required minLength={2} value={organizationName} onChange={event => setOrganizationName(event.target.value)} placeholder="Organization name" autoComplete="organization"/></div></label>
             </>}
             {mode !== "reset-confirm" && <label>Email address<div className="auth-input"><Mail size={16}/><input required name="email" type="email" autoComplete={mode === "login" ? "username" : "email"} value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com"/></div></label>}
-            {(mode === "login" || mode === "register" || mode === "reset-confirm") && <label>{mode === "reset-confirm" ? "New password" : "Password"}<div className="auth-input"><LockKeyhole size={16}/><input required name="password" minLength={mode === "login" ? 1 : 12} type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === "login" ? "Enter your password" : "At least 12 characters"} autoComplete={mode === "login" ? "current-password" : "new-password"}/></div></label>}
-            {mode === "login" && <label className="remember-email"><input type="checkbox" checked={rememberEmail} onChange={event => setRememberEmail(event.target.checked)}/> <span>Remember my email on this device</span></label>}
+            {(mode === "login" || mode === "register" || mode === "reset-confirm") && <label>{mode === "reset-confirm" ? "New password" : "Password"}<div className="auth-input"><LockKeyhole size={16}/><input required name="password" minLength={mode === "login" ? 1 : 12} type={showPassword ? "text" : "password"} value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === "login" ? "Enter your password" : "At least 12 characters"} autoComplete={mode === "login" ? "current-password" : "new-password"}/><button type="button" className="auth-password-toggle" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? <EyeOff size={16}/> : <Eye size={16}/>}</button></div></label>}
+            {mode === "login" && <label className="remember-email"><input type="checkbox" checked={rememberEmail} onChange={event => setRememberEmail(event.target.checked)}/> <span>Remember me</span></label>}
             {error && <p className="auth-error" role="alert">{error}</p>}
             {message && <p className="auth-success" role="status">{message}</p>}
             <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Please wait..." : mode === "login" ? "Log in to workspace" : mode === "register" ? "Create workspace" : mode === "reset-request" ? "Send reset link" : "Update password"}<ArrowRight size={16}/></button>
           </form>
           {mode === "login" && <button type="button" className="auth-back" onClick={() => { setMode("reset-request"); setError(""); setMessage(""); }}>Forgot password?</button>}
           {resetMode && <button type="button" className="auth-back" onClick={() => { setMode("login"); setError(""); setMessage(""); window.history.replaceState({}, "", "/"); }}><ArrowLeft size={15}/> Back to log in</button>}
-          <div className="auth-security"><LockKeyhole size={13}/> Password recovery uses a one-time, expiring link. Your password is never saved by the remember-email option.</div>
+          <div className="auth-security"><LockKeyhole size={13}/> Your email can be remembered here. Use your browser password manager to securely save and autofill your password.</div>
         </section>
       </div>
       <footer className="auth-footer"><span>© {new Date().getFullYear()} SENSE INTELLIGENCE</span><span>CLARITY FOR EVERY RESOURCE</span></footer>
