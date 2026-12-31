@@ -69,7 +69,7 @@ describe("SENSE INTELLIGENCE real-data application", () => {
     fireEvent.click(screen.getByRole("button", { name: /^log in$/i }));
     expect(screen.getByRole("heading", { name: /welcome back/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/email address/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^password$/i)).toBeInTheDocument();
   });
 
   it("loads the real-data empty state after authentication", async () => {
