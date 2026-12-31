@@ -154,3 +154,34 @@ it("opens authentication when adding another account from Settings", async () =>
   expect(await screen.findByText(/no operational records yet/i)).toBeInTheDocument();
   expect(sessionStorage.getItem("sense-intelligence-session")).toContain("test-access-token");
 });
+
+
+it("removes a saved inactive account without affecting the active session", async () => {
+  const secondAccount = { ...authResponse, user_id: "user-2", full_name: "Second Operator", email: "second@example.com", access_token: "second-token" };
+  mockApi();
+  sessionStorage.setItem("sense-intelligence-session", JSON.stringify(authResponse));
+  sessionStorage.setItem("sense-intelligence-sessions", JSON.stringify([authResponse, secondAccount]));
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  render(<App />);
+  await screen.findByText(/no operational records yet/i);
+  fireEvent.click(screen.getByRole("button", { name: /settings/i }));
+  fireEvent.click(await screen.findByRole("button", { name: "Remove second@example.com" }));
+  await waitFor(() => expect(JSON.parse(sessionStorage.getItem("sense-intelligence-sessions") || "[]")).toHaveLength(1));
+  expect(sessionStorage.getItem("sense-intelligence-session")).toContain("test-access-token");
+  expect(screen.queryByText("second@example.com")).not.toBeInTheDocument();
+});
+
+it("removes the active account and activates another saved account", async () => {
+  const secondAccount = { ...authResponse, user_id: "user-2", full_name: "Second Operator", email: "second@example.com", access_token: "second-token" };
+  mockApi();
+  sessionStorage.setItem("sense-intelligence-session", JSON.stringify(authResponse));
+  sessionStorage.setItem("sense-intelligence-sessions", JSON.stringify([authResponse, secondAccount]));
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  render(<App />);
+  await screen.findByText(/no operational records yet/i);
+  fireEvent.click(screen.getByRole("button", { name: /settings/i }));
+  fireEvent.click(await screen.findByRole("button", { name: "Remove operator@example.com" }));
+  await waitFor(() => expect(sessionStorage.getItem("sense-intelligence-session")).toContain("second-token"));
+  expect(sessionStorage.getItem("sense-intelligence-sessions")).not.toContain("operator@example.com");
+  expect(await screen.findByText("Second Operator")).toBeInTheDocument();
+});
