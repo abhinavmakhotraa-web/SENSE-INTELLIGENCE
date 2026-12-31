@@ -60,7 +60,7 @@ export default function AuthScreen({ onAuthenticated, initialMode = "login", onB
 
   const resetMode = mode === "reset-request" || mode === "reset-confirm";
   const title = mode === "login" ? "Welcome back" : mode === "register" ? "Create your account" : mode === "reset-request" ? "Reset your password" : "Choose a new password";
-  const subtitle = mode === "login" ? "Sign in to continue to your workspace." : mode === "register" ? "Set up your account and organization." : mode === "reset-request" ? "Enter your account email. If it exists, a reset link will be sent when email delivery is configured." : "Enter a new password for your account.";
+  const subtitle = mode === "login" ? "Sign in to continue to your workspace." : mode === "register" ? "Set up your account and organization." : mode === "reset-request" ? "Enter the email address associated with your account. We will send a one-time recovery link if delivery is available." : "Enter a new password for your account.";
 
   return (
     <main className="auth-experience">
@@ -94,8 +94,8 @@ export default function AuthScreen({ onAuthenticated, initialMode = "login", onB
               <label>Full name<div className="auth-input"><UserRound size={16}/><input required minLength={2} value={fullName} onChange={event => setFullName(event.target.value)} placeholder="Your full name" autoComplete="name"/></div></label>
               <label>Organization<div className="auth-input"><Factory size={16}/><input required minLength={2} value={organizationName} onChange={event => setOrganizationName(event.target.value)} placeholder="Organization name" autoComplete="organization"/></div></label>
             </>}
-            {mode !== "reset-confirm" && <label>Email address<div className="auth-input"><Mail size={16}/><input required type="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com" autoComplete="email"/></div></label>}
-            {(mode === "login" || mode === "register" || mode === "reset-confirm") && <label>{mode === "reset-confirm" ? "New password" : "Password"}<div className="auth-input"><LockKeyhole size={16}/><input required minLength={mode === "login" ? 1 : 12} type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === "login" ? "Enter your password" : "At least 12 characters"} autoComplete={mode === "login" ? "current-password" : "new-password"}/></div></label>}
+            {mode !== "reset-confirm" && <label>Email address<div className="auth-input"><Mail size={16}/><input required name="email" type="email" autoComplete={mode === "login" ? "username" : "email"} value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com" autoComplete="email"/></div></label>}
+            {(mode === "login" || mode === "register" || mode === "reset-confirm") && <label>{mode === "reset-confirm" ? "New password" : "Password"}<div className="auth-input"><LockKeyhole size={16}/><input required name="password" minLength={mode === "login" ? 1 : 12} type="password" value={password} onChange={event => setPassword(event.target.value)} placeholder={mode === "login" ? "Enter your password" : "At least 12 characters"} autoComplete={mode === "login" ? "current-password" : "new-password"}/></div></label>}
             {mode === "login" && <label className="remember-email"><input type="checkbox" checked={rememberEmail} onChange={event => setRememberEmail(event.target.checked)}/> <span>Remember my email on this device</span></label>}
             {error && <p className="auth-error" role="alert">{error}</p>}
             {message && <p className="auth-success" role="status">{message}</p>}
