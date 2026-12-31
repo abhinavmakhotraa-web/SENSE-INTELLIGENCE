@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+import logging
 import hashlib
 import secrets
 
@@ -17,6 +18,7 @@ from app.services.rate_limit import enforce_auth_rate_limit
 from app.services.email import EmailDeliveryError, send_password_reset_email
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
+logger = logging.getLogger(__name__)
 
 
 def build_auth_response(user: User, db: Session) -> AuthResponse:
@@ -108,7 +110,10 @@ def request_password_reset(payload: PasswordResetRequest, db: Session = Depends(
     )
     generic = {"message": "If an account exists for that email and email delivery is configured, a reset link will be sent."}
     user = db.scalar(select(User).where(User.email == payload.email, User.is_active.is_(True)))
-    if user is None or not settings.brevo_api_key.strip():
+    if user is None:
+        return generic
+    if not settings.brevo_api_key.strip():
+        logger.error("Password reset email unavailable: BREVO_API_KEY is not configured.")
         return generic
 
     raw_token = secrets.token_urlsafe(32)
@@ -128,7 +133,8 @@ def request_password_reset(payload: PasswordResetRequest, db: Session = Depends(
     reset_url = f"{settings.frontend_url.rstrip('/')}/reset-password?token={raw_token}"
     try:
         send_password_reset_email(recipient=user.email, full_name=user.full_name, reset_url=reset_url)
-    except EmailDeliveryError:
+    except EmailDeliveryError as exc:
+        logger.error("Password reset email delivery failed: %s", str(exc))
         db.delete(token_row)
         db.commit()
     return generic
