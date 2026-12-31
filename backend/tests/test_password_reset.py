@@ -89,3 +89,30 @@ def test_password_reset_request_does_not_reveal_unknown_accounts(client, monkeyp
     response = client.post("/api/v1/auth/password-reset/request", json={"email": "missing@example.com"})
     assert response.status_code == 200
     assert response.json()["message"].startswith("If an account exists")
+
+
+def test_password_reset_delivery_failure_is_logged_and_does_not_leave_a_valid_token(client, monkeypatch, caplog):
+    from app.services.email import EmailDeliveryError
+    from app.models.identity import EmailVerificationToken
+    from sqlalchemy import select
+
+    register(client)
+    monkeypatch.setattr(settings, "brevo_api_key", "test-brevo-key")
+
+    def fail_send(*, recipient, full_name, reset_url):
+        raise EmailDeliveryError("Brevo rejected the sender identity.")
+
+    monkeypatch.setattr(auth_api, "send_password_reset_email", fail_send)
+    with caplog.at_level("ERROR"):
+        response = client.post("/api/v1/auth/password-reset/request", json={"email": "recovery@example.com"})
+    assert response.status_code == 200
+    assert "Password reset email delivery failed" in caplog.text
+
+    # Failed delivery invalidates the token so an undelivered link cannot be used.
+    db_override = app.dependency_overrides[get_db]
+    generator = db_override()
+    db = next(generator)
+    try:
+        assert db.scalar(select(EmailVerificationToken.id)) is None
+    finally:
+        generator.close()
